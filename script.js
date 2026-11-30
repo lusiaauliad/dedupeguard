@@ -336,3 +336,78 @@ document.getElementById("clearHistory").addEventListener("click", async () => {
 });
 
 loadScanHistory();
+// DEDUPEGUARD LOCAL AI ASSISTANT
+
+const askAIButton = document.getElementById("askAIButton");
+const aiQuestion = document.getElementById("aiQuestion");
+const aiResponse = document.getElementById("aiResponse");
+
+askAIButton.addEventListener("click", async () => {
+  const question = aiQuestion.value.trim();
+
+  if (!question) {
+    aiResponse.textContent = "Please enter your question first.";
+    return;
+  }
+
+  const duplicateFiles = scanResults.filter(file => file.duplicate);
+  const savedSpace = duplicateFiles.reduce(
+    (total, file) => total + file.size, 0
+  );
+
+  const scanSummary = scanResults.length > 0
+    ? `
+      Scan Results:
+      Total files: ${scanResults.length}
+      Duplicate files: ${duplicateFiles.length}
+      Original files: ${scanResults.length - duplicateFiles.length}
+      Potential storage savings: ${formatSize(savedSpace)}
+
+      Duplicate file details:
+      ${duplicateFiles.map(file =>
+        `- ${file.name}, Size: ${formatSize(file.size)}, Original: ${file.original}`
+      ).join("\n")}
+    `
+    : "No scan has been performed yet.";
+
+  askAIButton.disabled = true;
+  askAIButton.textContent = "Thinking...";
+  aiResponse.textContent = "AI is analyzing your files...";
+
+  try {
+    const response = await fetch("http://localhost:11434/api/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "llama3.2:1b",
+        prompt: `
+          You are DedupeGuard AI Assistant.
+          Analyze the user's file scan results.
+          Give practical recommendations for managing storage.
+          Never claim that files have been deleted.
+
+          ${scanSummary}
+
+          User question: ${question}
+        `,
+        stream: false
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error("AI connection failed.");
+    }
+
+    const data = await response.json();
+    aiResponse.textContent = data.response;
+
+  } catch (error) {
+    aiResponse.textContent =
+      "Unable to connect to Ollama. Make sure Ollama is running.";
+  }
+
+  askAIButton.disabled = false;
+  askAIButton.textContent = "Ask AI";
+});

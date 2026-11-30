@@ -516,3 +516,60 @@ footer small {
     padding: 65px 7%;
   }
 }
+/* AI ASSISTANT */
+.ai-assistant {
+  padding: 90px 10%;
+  background: #f4f8ff;
+}
+
+.ai-card {
+  max-width: 720px;
+  margin: auto;
+  padding: 28px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(30, 70, 120, 0.06);
+}
+
+.ai-card textarea {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+}
+
+.ai-card textarea:focus {
+  border-color: var(--primary);
+}
+
+.ai-card button {
+  margin-top: 15px;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#aiResponse {
+  margin-top: 20px;
+  padding: 18px;
+  background: var(--light-blue);
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 600px) {
+  .ai-assistant {
+    padding: 65px 7%;
+  }
+}
