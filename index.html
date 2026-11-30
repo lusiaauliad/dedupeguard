@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DedupeGuard - Smart File Detection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="#" class="logo">
+      <span class="logo-icon">D</span>
+      DedupeGuard
+    </a>
+
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+    </nav>
+
+    <a href="#scanner" class="nav-button">Get Started</a>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <span class="tagline">SMART FILE MANAGEMENT</span>
+
+        <h1>
+          Stop Duplicate Files.<br>
+          <span>Save Your Storage.</span>
+        </h1>
+
+        <p>
+          Detect duplicate files before they take up unnecessary
+          storage space. Manage your files smarter, faster, and safer.
+        </p>
+
+        <a href="#scanner" class="primary-button">
+          Scan Your Files →
+        </a>
+
+        <div class="hero-note">
+          <span>✓</span> Private processing
+          <span>✓</span> No file upload required
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="visual-card">
+          <div class="visual-top">
+            <span>Storage Overview</span>
+            <span class="status">● Protected</span>
+          </div>
+
+          <div class="storage-number">68%</div>
+          <div class="storage-bar">
+            <div></div>
+          </div>
+          <p>Storage currently used</p>
+
+          <div class="visual-stats">
+            <div>
+              <strong id="totalFiles">0</strong>
+              <span>Files scanned</span>
+            </div>
+            <div>
+              <strong id="duplicateCount">0</strong>
+              <span>Duplicates found</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="section-heading">
+        <span class="tagline">OUR FEATURES</span>
+        <h2>Manage Your Files Smarter</h2>
+        <p>Everything you need to identify and manage duplicate files.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon">⌕</div>
+          <h3>Duplicate Detection</h3>
+          <p>Identify identical files through secure file fingerprinting.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">▤</div>
+          <h3>Storage Overview</h3>
+          <p>See how many files you have scanned and how much space could be saved.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">✦</div>
+          <h3>Smart Recommendations</h3>
+          <p>Get helpful recommendations for managing your files.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="scanner" id="scanner">
+      <div class="section-heading">
+        <span class="tagline">FILE SCANNER</span>
+        <h2>Find Duplicate Files</h2>
+        <p>Select files from your device to start checking for duplicates.</p>
+      </div>
+
+      <div class="upload-box" id="dropZone">
+        <div class="upload-icon">☁</div>
+        <h3>Drop your files here</h3>
+        <p>or select files directly from your device</p>
+
+        <label for="fileInput" class="primary-button">
+          Choose Files
+        </label>
+
+        <input type="file" id="fileInput" multiple hidden>
+
+        <small>Your files are processed locally in your browser.</small>
+      </div>
+
+      <div class="scan-actions">
+        <button id="scanButton" class="primary-button" disabled>
+          Scan Files
+        </button>
+      </div>
+
+      <div id="scanStatus" class="scan-status"></div>
+
+      <div class="results" id="results">
+        <h3>Scan Results</h3>
+        <div id="fileList">
+          <p class="empty-state">No files scanned yet.</p>
+        </div>
+      </div>
+    </section>
+<section class="history-section" id="history">
+  <div class="section-heading">
+    <span class="tagline">LOCAL DATABASE</span>
+    <h2>Scan History</h2>
+    <p>Your previous scan results, saved privately on this device.</p>
+  </div>
+
+  <div class="history-card">
+    <div class="history-header">
+      <h3>Recent Scans</h3>
+      <button id="clearHistory" class="clear-button">
+        Clear History
+      </button>
+    </div>
+
+    <div id="historyList">
+      <p class="empty-state">No scan history yet.</p>
+    </div>
+  </div>
+</section>
+    <section class="how-it-works" id="how-it-works">
+      <div class="section-heading">
+        <span class="tagline">HOW IT WORKS</span>
+        <h2>Three Simple Steps</h2>
+      </div>
+
+      <div class="steps">
+        <div>
+          <span>01</span>
+          <h3>Select Files</h3>
+          <p>Choose files from your device.</p>
+        </div>
+
+        <div>
+          <span>02</span>
+          <h3>Scan Duplicates</h3>
+          <p>Let the system compare file fingerprints.</p>
+        </div>
+
+        <div>
+          <span>03</span>
+          <h3>Save Storage</h3>
+          <p>Review duplicate files and manage your storage.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="#home" class="logo">
+      <span class="logo-icon">D</span>
+      DedupeGuard
+    </a>
+    <p>Smart File Management. Better Storage.</p>
+    <small>©️ 2026 DedupeGuard. All rights reserved.</small>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
