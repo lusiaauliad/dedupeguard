@@ -1,33 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="DedupeGuard - detect duplicate files privately in your browser using SHA-256 content matching.">
-  <title>DedupeGuard - Smart Duplicate File Detection</title>
+  <meta name="description" content="DedupeGuard mendeteksi file duplikat langsung di browser dengan pencocokan isi SHA-256. File tidak diunggah ke server. Hemat ruang penyimpanan HP, laptop, dan cloud.">
+  <meta name="keywords" content="file duplikat, hapus file ganda, hemat storage, penyimpanan penuh, SHA-256, DedupeGuard">
+  <meta name="theme-color" content="#3478d4">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DedupeGuard">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="DedupeGuard. Temukan File Duplikat, Hemat Penyimpanan">
+  <meta property="og:description" content="Cek file ganda langsung di browser. File tidak diunggah ke server. Gratis hingga 25 file per pemindaian.">
+  <title>DedupeGuard. Temukan File Duplikat, Hemat Penyimpanan</title>
+  <meta name="claude:search" content="Website DedupeGuard untuk mendeteksi file duplikat di browser dengan pencocokan SHA-256. Pengguna memilih atau menarik file, memindai, lalu melihat file asli dan duplikat beserta ruang yang bisa dihemat. Ada riwayat pemindaian, paket harga dengan checkout demo, asisten AI, dan dashboard analytics. Tampilan biru-putih bersih seperti landing page SaaS.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <header class="navbar">
-    <a href="#home" class="logo">
+    <a href="#home" class="logo" aria-label="DedupeGuard, ke beranda">
       <span class="logo-icon">D</span>
       DedupeGuard
     </a>
 
-    <nav id="mainNav">
-      <a href="#features">Features</a>
-      <a href="#scanner">Scanner</a>
-      <a href="#history">History</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#ai-assistant">AI Assistant</a>
-      <a href="analytics.html">Analytics</a>
+    <nav id="mainNav" aria-label="Navigasi utama">
+      <a href="#features">Fitur</a>
+      <a href="#scanner">Pemindai</a>
+      <a href="#history">Riwayat</a>
+      <a href="#pricing">Harga</a>
+      <a href="#ai-assistant">Asisten AI</a>
     </nav>
 
     <div class="nav-right">
-      <span id="planBadge" class="plan-badge free">Free</span>
-      <a href="#scanner" class="nav-button">Get Started</a>
-      <button id="menuToggle" class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+      <span id="planBadge" class="plan-badge free">Gratis</span>
+      <a href="#scanner" class="nav-button">Mulai Sekarang</a>
+      <button id="menuToggle" class="menu-toggle" aria-label="Buka menu" aria-expanded="false">☰</button>
     </div>
   </header>
 
@@ -35,138 +44,138 @@
     <!-- HERO -->
     <section class="hero" id="home">
       <div class="hero-content">
-        <span class="tagline">SMART FILE MANAGEMENT</span>
+        <span class="tagline">PENGELOLAAN FILE PINTAR</span>
 
         <h1>
-          Stop Duplicate Files.<br>
-          <span>Save Your Storage.</span>
+          Stop File Duplikat.<br>
+          <span>Hemat Penyimpananmu.</span>
         </h1>
 
         <p>
-          Detect duplicate files before they take up unnecessary
-          storage space. Manage your files smarter, faster, and safer.
+          Temukan file ganda sebelum memenuhi HP, laptop, atau cloud kamu.
+          Dicek dari isi file, bukan dari nama, dan semuanya berjalan di browser.
         </p>
 
         <div class="hero-actions">
-          <a href="#scanner" class="primary-button">Scan Your Files →</a>
-          <a href="#pricing" class="secondary-button">See Plans</a>
+          <a href="#scanner" class="primary-button">Pindai File Sekarang →</a>
+          <a href="#pricing" class="secondary-button">Lihat Paket</a>
         </div>
 
         <div class="hero-note">
-          <span>✓</span> Private processing
-          <span>✓</span> No file upload required
-          <span>✓</span> SHA-256 matching
+          <span>✓</span> Diproses di perangkatmu
+          <span>✓</span> Tanpa unggah file
+          <span>✓</span> Pencocokan SHA-256
         </div>
       </div>
 
       <div class="hero-visual">
         <div class="visual-card">
           <div class="visual-top">
-            <span>Last Scan Overview</span>
-            <span class="status">● Protected</span>
+            <span>Ringkasan Pemindaian Terakhir</span>
+            <span class="status">● Terlindungi</span>
           </div>
 
           <div class="storage-number" id="savingPercent">0%</div>
           <div class="storage-bar">
             <div id="savingBar"></div>
           </div>
-          <p id="savingCaption">Run a scan to see how much space duplicates are wasting.</p>
+          <p id="savingCaption">Pindai file untuk melihat berapa banyak ruang yang terbuang karena duplikat.</p>
 
           <div class="visual-stats">
             <div>
               <strong id="totalFiles">0</strong>
-              <span>Files scanned</span>
+              <span>File dipindai</span>
             </div>
             <div>
               <strong id="duplicateCount">0</strong>
-              <span>Duplicates found</span>
+              <span>Duplikat ditemukan</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- FEATURES -->
+    <!-- FITUR -->
     <section class="features" id="features">
       <div class="section-heading">
-        <span class="tagline">OUR FEATURES</span>
-        <h2>Manage Your Files Smarter</h2>
-        <p>Everything you need to identify and manage duplicate files.</p>
+        <span class="tagline">FITUR</span>
+        <h2>Kelola File Lebih Cerdas</h2>
+        <p>Semua yang kamu butuhkan untuk menemukan dan merapikan file duplikat.</p>
       </div>
 
       <div class="feature-grid">
         <article class="feature-card">
           <div class="feature-icon">⌕</div>
-          <h3>Duplicate Detection</h3>
-          <p>Identify identical files by content (SHA-256), not just by file name.</p>
+          <h3>Deteksi Duplikat</h3>
+          <p>Mengenali file identik dari isinya (SHA-256), walaupun namanya berbeda.</p>
         </article>
 
         <article class="feature-card">
           <div class="feature-icon">▤</div>
-          <h3>Storage Overview</h3>
-          <p>See how many files you scanned and how much space could be saved.</p>
+          <h3>Ringkasan Penyimpanan</h3>
+          <p>Lihat jumlah file yang dipindai dan berapa ruang yang bisa dihemat.</p>
         </article>
 
         <article class="feature-card">
           <div class="feature-icon">✦</div>
-          <h3>Smart Recommendations</h3>
-          <p>Get practical advice from the built-in assistant or your local Ollama AI.</p>
+          <h3>Rekomendasi Pintar</h3>
+          <p>Saran praktis dari asisten bawaan atau AI lokal Ollama di komputermu.</p>
         </article>
 
         <article class="feature-card">
           <div class="feature-icon">⛨</div>
-          <h3>Private by Design</h3>
-          <p>Files never leave your device. Hashing runs entirely inside your browser.</p>
+          <h3>Privat Sejak Awal</h3>
+          <p>File tidak pernah keluar dari perangkatmu. Hashing berjalan sepenuhnya di browser.</p>
         </article>
 
         <article class="feature-card">
           <div class="feature-icon">⟲</div>
-          <h3>Scan History</h3>
-          <p>Previous results are stored locally with IndexedDB so you can review them later.</p>
+          <h3>Riwayat Pemindaian</h3>
+          <p>Hasil sebelumnya tersimpan lokal dengan IndexedDB dan bisa dilihat lagi kapan saja.</p>
         </article>
 
         <article class="feature-card">
           <div class="feature-icon">⤓</div>
-          <h3>Export Reports <em class="pro-tag">PRO</em></h3>
-          <p>Download the full scan result as a CSV report for cleanup or documentation.</p>
+          <h3>Ekspor Laporan <em class="pro-tag">PRO</em></h3>
+          <p>Unduh hasil pemindaian lengkap sebagai CSV untuk bersih-bersih atau dokumentasi.</p>
         </article>
       </div>
     </section>
 
-    <!-- SCANNER -->
+    <!-- PEMINDAI -->
     <section class="scanner" id="scanner">
       <div class="section-heading">
-        <span class="tagline">FILE SCANNER</span>
-        <h2>Find Duplicate Files</h2>
-        <p>Select files from your device to start checking for duplicates.</p>
+        <span class="tagline">PEMINDAI FILE</span>
+        <h2>Cari File Duplikat</h2>
+        <p>Pilih file dari perangkatmu untuk mulai memeriksa duplikat.</p>
       </div>
 
       <div class="upload-box" id="dropZone" tabindex="0">
         <div class="upload-icon">☁</div>
-        <h3>Drop your files here</h3>
-        <p>or select files directly from your device</p>
+        <h3>Tarik dan lepas file di sini</h3>
+        <p>atau pilih file langsung dari perangkatmu</p>
 
         <div class="upload-buttons">
-          <label for="fileInput" class="primary-button">Choose Files</label>
-          <label for="folderInput" class="secondary-button">Choose Folder</label>
+          <label for="fileInput" class="primary-button">Pilih File</label>
+          <label for="folderInput" class="secondary-button">Pilih Folder</label>
         </div>
 
         <input type="file" id="fileInput" multiple hidden>
         <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
 
-        <small id="limitNote">Your files are processed locally in your browser.</small>
+        <small id="limitNote">File diproses secara lokal di browser kamu.</small>
       </div>
 
       <div class="selected-panel" id="selectedPanel" hidden>
         <div class="selected-header">
-          <strong id="selectedSummary">0 files selected</strong>
-          <button id="clearSelection" class="text-button">Clear selection</button>
+          <strong id="selectedSummary">0 file dipilih</strong>
+          <button id="clearSelection" class="text-button">Kosongkan pilihan</button>
         </div>
         <div id="selectedList" class="selected-list"></div>
       </div>
 
       <div class="scan-actions">
-        <button id="scanButton" class="primary-button" disabled>Scan Files</button>
+        <button id="scanButton" class="primary-button" disabled>Pindai File</button>
       </div>
 
       <div class="progress" id="progressWrap" hidden>
@@ -176,157 +185,157 @@
 
       <div class="results" id="results">
         <div class="results-header">
-          <h3>Scan Results</h3>
+          <h3>Hasil Pemindaian</h3>
           <div class="results-tools" id="resultsTools" hidden>
             <div class="filter-tabs" role="tablist">
-              <button class="filter-tab active" data-filter="all">All</button>
-              <button class="filter-tab" data-filter="duplicate">Duplicates</button>
-              <button class="filter-tab" data-filter="original">Originals</button>
+              <button class="filter-tab active" data-filter="all">Semua</button>
+              <button class="filter-tab" data-filter="duplicate">Duplikat</button>
+              <button class="filter-tab" data-filter="original">Asli</button>
             </div>
-            <button id="exportButton" class="secondary-button small">⤓ Export CSV <em class="pro-tag">PRO</em></button>
+            <button id="exportButton" class="secondary-button small">⤓ Ekspor CSV <em class="pro-tag">PRO</em></button>
           </div>
         </div>
         <div id="fileList">
-          <p class="empty-state">No files scanned yet.</p>
+          <p class="empty-state">Belum ada file yang dipindai.</p>
         </div>
       </div>
     </section>
 
-    <!-- HISTORY -->
+    <!-- RIWAYAT -->
     <section class="history-section" id="history">
       <div class="section-heading">
-        <span class="tagline">LOCAL DATABASE</span>
-        <h2>Scan History</h2>
-        <p>Your previous scan results, saved privately on this device.</p>
+        <span class="tagline">DATABASE LOKAL</span>
+        <h2>Riwayat Pemindaian</h2>
+        <p>Hasil pemindaian sebelumnya, tersimpan privat di perangkat ini.</p>
       </div>
 
       <div class="history-card">
         <div class="history-header">
-          <h3>Recent Scans</h3>
-          <button id="clearHistory" class="clear-button">Clear History</button>
+          <h3>Pemindaian Terbaru</h3>
+          <button id="clearHistory" class="clear-button">Hapus Riwayat</button>
         </div>
 
         <div id="historyList">
-          <p class="empty-state">No scan history yet.</p>
+          <p class="empty-state">Belum ada riwayat pemindaian.</p>
         </div>
       </div>
     </section>
 
-    <!-- HOW IT WORKS -->
+    <!-- CARA KERJA -->
     <section class="how-it-works" id="how-it-works">
       <div class="section-heading">
-        <span class="tagline">HOW IT WORKS</span>
-        <h2>Three Simple Steps</h2>
+        <span class="tagline">CARA KERJA</span>
+        <h2>Tiga Langkah Mudah</h2>
       </div>
 
       <div class="steps">
         <div>
           <span>01</span>
-          <h3>Select Files</h3>
-          <p>Choose files or a whole folder from your device.</p>
+          <h3>Pilih File</h3>
+          <p>Pilih beberapa file atau satu folder dari perangkatmu.</p>
         </div>
 
         <div>
           <span>02</span>
-          <h3>Scan Duplicates</h3>
-          <p>DedupeGuard compares file sizes, then SHA-256 fingerprints.</p>
+          <h3>Pindai Duplikat</h3>
+          <p>DedupeGuard membandingkan ukuran file, lalu sidik jari SHA-256.</p>
         </div>
 
         <div>
           <span>03</span>
-          <h3>Save Storage</h3>
-          <p>Review the duplicate groups and clean up your storage.</p>
+          <h3>Hemat Penyimpanan</h3>
+          <p>Tinjau kelompok duplikat, lalu rapikan penyimpananmu.</p>
         </div>
       </div>
     </section>
 
-    <!-- PRICING -->
+    <!-- HARGA -->
     <section class="pricing" id="pricing">
       <div class="section-heading">
-        <span class="tagline">PRICING</span>
-        <h2>Choose Your Plan</h2>
-        <p>Start free. Upgrade when you need bigger scans and reports.</p>
+        <span class="tagline">HARGA</span>
+        <h2>Pilih Paketmu</h2>
+        <p>Mulai gratis. Tanpa perpanjangan otomatis, jadi tidak ada tagihan kejutan.</p>
       </div>
 
-      <div class="billing-toggle" role="group" aria-label="Billing period">
-        <button class="billing-option active" data-billing="monthly">Monthly</button>
-        <button class="billing-option" data-billing="yearly">Yearly <em>Save 20%</em></button>
+      <div class="billing-toggle" role="group" aria-label="Periode tagihan">
+        <button class="billing-option active" data-billing="monthly">Bulanan</button>
+        <button class="billing-option" data-billing="yearly">Tahunan <em>Hemat 20%</em></button>
       </div>
 
       <div class="pricing-grid">
         <article class="price-card" data-plan="free">
-          <h3>Free</h3>
-          <p class="price-desc">For quick personal checks.</p>
-          <div class="price"><span class="amount" data-price="free">Rp0</span><span class="period">/forever</span></div>
+          <h3>Gratis</h3>
+          <p class="price-desc">Untuk pengecekan pribadi yang cepat.</p>
+          <div class="price"><span class="amount" data-price="free">Rp0</span><span class="period">/selamanya</span></div>
           <ul>
-            <li>Up to 25 files per scan</li>
-            <li>SHA-256 duplicate detection</li>
-            <li>Local scan history</li>
-            <li>Built-in recommendations</li>
+            <li>Hingga 25 file per pemindaian</li>
+            <li>Deteksi duplikat SHA-256</li>
+            <li>5 riwayat pemindaian terakhir</li>
+            <li>Rekomendasi bawaan</li>
           </ul>
-          <button class="secondary-button full plan-cta" data-plan="free">Current Plan</button>
+          <button class="secondary-button full plan-cta" data-plan="free">Paket Saat Ini</button>
         </article>
 
         <article class="price-card featured" data-plan="pro">
-          <span class="popular">Most Popular</span>
+          <span class="popular">Paling Populer</span>
           <h3>Pro</h3>
-          <p class="price-desc">For creators and power users.</p>
-          <div class="price"><span class="amount" data-price="pro">Rp49.000</span><span class="period">/month</span></div>
+          <p class="price-desc">Untuk kreator dan pengguna aktif.</p>
+          <div class="price"><span class="amount" data-price="pro">Rp49.000</span><span class="period">/bulan</span></div>
           <p class="yearly-note" data-note="pro"></p>
           <ul>
-            <li>Unlimited files per scan</li>
-            <li>Folder scanning</li>
-            <li>Export CSV reports</li>
-            <li>AI assistant with scan context</li>
-            <li>Priority email support</li>
+            <li>File tanpa batas per pemindaian</li>
+            <li>Pindai satu folder sekaligus</li>
+            <li>Ekspor laporan CSV</li>
+            <li>Riwayat pemindaian lengkap</li>
+            <li>Asisten AI dengan konteks hasil scan</li>
           </ul>
-          <a href="checkout.html?plan=pro&billing=monthly" class="primary-button full plan-cta" data-plan="pro">Upgrade to Pro</a>
+          <a href="checkout.html?plan=pro&billing=monthly" class="primary-button full plan-cta" data-plan="pro">Upgrade ke Pro</a>
         </article>
 
         <article class="price-card" data-plan="team">
-          <h3>Team</h3>
-          <p class="price-desc">For small teams sharing storage.</p>
-          <div class="price"><span class="amount" data-price="team">Rp149.000</span><span class="period">/month</span></div>
+          <h3>Tim</h3>
+          <p class="price-desc">Untuk tim kecil yang berbagi penyimpanan.</p>
+          <div class="price"><span class="amount" data-price="team">Rp149.000</span><span class="period">/bulan</span></div>
           <p class="yearly-note" data-note="team"></p>
           <ul>
-            <li>Everything in Pro</li>
-            <li>Up to 5 team members</li>
-            <li>Shared cleanup guidelines</li>
-            <li>Invoice for business</li>
+            <li>Semua fitur Pro</li>
+            <li>Hingga 5 anggota tim</li>
+            <li>Panduan bersih-bersih bersama</li>
+            <li>Faktur untuk bisnis</li>
           </ul>
-          <a href="checkout.html?plan=team&billing=monthly" class="secondary-button full plan-cta" data-plan="team">Choose Team</a>
+          <a href="checkout.html?plan=team&billing=monthly" class="secondary-button full plan-cta" data-plan="team">Pilih Tim</a>
         </article>
       </div>
 
       <div class="subscription-box" id="subscriptionBox" hidden></div>
     </section>
 
-    <!-- AI ASSISTANT -->
+    <!-- ASISTEN AI -->
     <section class="ai-assistant" id="ai-assistant">
       <div class="section-heading">
-        <span class="tagline">POWERED BY LOCAL AI</span>
-        <h2>DedupeGuard AI Assistant</h2>
-        <p>Get smart recommendations for managing your files.</p>
+        <span class="tagline">DIDUKUNG AI LOKAL</span>
+        <h2>Asisten AI DedupeGuard</h2>
+        <p>Dapatkan rekomendasi untuk merapikan file kamu.</p>
       </div>
 
       <div class="ai-card">
         <div class="ai-status">
           <span id="aiStatusDot" class="dot"></span>
-          <span id="aiStatusText">Checking Ollama connection...</span>
+          <span id="aiStatusText">Memeriksa koneksi Ollama...</span>
         </div>
 
         <div class="ai-suggestions">
-          <button class="chip" data-q="Which duplicate files should I delete first?">Which files to delete first?</button>
-          <button class="chip" data-q="How can I prevent duplicate files in the future?">How to prevent duplicates?</button>
-          <button class="chip" data-q="Summarize my scan result.">Summarize my scan</button>
+          <button class="chip" data-q="File duplikat mana yang sebaiknya saya hapus dulu?">File mana yang dihapus dulu?</button>
+          <button class="chip" data-q="Bagaimana cara mencegah file duplikat ke depannya?">Cara mencegah duplikat?</button>
+          <button class="chip" data-q="Ringkas hasil pemindaian saya.">Ringkas hasil scan</button>
         </div>
 
-        <textarea id="aiQuestion" placeholder="Ask something about duplicate files..." rows="3"></textarea>
+        <textarea id="aiQuestion" placeholder="Tanyakan sesuatu tentang file duplikat..." rows="3"></textarea>
 
-        <button id="askAIButton" class="primary-button">Ask AI</button>
+        <button id="askAIButton" class="primary-button">Tanya AI</button>
 
         <div id="aiResponse">
-          <p>Your AI recommendations will appear here.</p>
+          <p>Rekomendasi AI akan muncul di sini.</p>
         </div>
       </div>
     </section>
@@ -335,24 +344,28 @@
     <section class="faq" id="faq">
       <div class="section-heading">
         <span class="tagline">FAQ</span>
-        <h2>Frequently Asked Questions</h2>
+        <h2>Pertanyaan yang Sering Diajukan</h2>
       </div>
       <div class="faq-list">
         <details>
-          <summary>Are my files uploaded to a server?</summary>
-          <p>No. Files are read and hashed inside your browser. Only a summary of each scan (counts and sizes) is saved in your browser's IndexedDB.</p>
+          <summary>Apakah file saya diunggah ke server?</summary>
+          <p>Tidak. File dibaca dan di-hash di dalam browser. Yang disimpan hanya ringkasan tiap pemindaian (jumlah dan ukuran) di IndexedDB browser kamu.</p>
         </details>
         <details>
-          <summary>Does DedupeGuard delete files automatically?</summary>
-          <p>No. DedupeGuard only reports duplicates. You stay in control and decide what to remove.</p>
+          <summary>Apakah DedupeGuard menghapus file secara otomatis?</summary>
+          <p>Tidak. DedupeGuard hanya melaporkan duplikat. Kamu tetap yang memutuskan file mana yang dihapus.</p>
         </details>
         <details>
-          <summary>Why does the AI say Ollama is offline?</summary>
-          <p>The AI runs on your own computer with Ollama. Run <code>ollama run llama3.2:1b</code> in a terminal. When Ollama is offline, DedupeGuard falls back to built-in recommendations.</p>
+          <summary>Apakah paket Pro diperpanjang otomatis?</summary>
+          <p>Tidak. Paket berakhir sendiri di akhir periode dan kembali ke Gratis. Tidak ada tagihan otomatis yang terlupa.</p>
         </details>
         <details>
-          <summary>Is the checkout real?</summary>
-          <p>This prototype uses a demo checkout. No real payment is processed and no card data is sent anywhere.</p>
+          <summary>Kenapa asisten AI bilang Ollama offline?</summary>
+          <p>AI berjalan di komputermu sendiri dengan Ollama. Jalankan <code>ollama run llama3.2:1b</code> di terminal. Selama Ollama offline, DedupeGuard memakai rekomendasi bawaan.</p>
+        </details>
+        <details>
+          <summary>Apakah checkout-nya sungguhan?</summary>
+          <p>Prototipe ini memakai checkout mode demo. Tidak ada pembayaran sungguhan dan data kartu tidak dikirim ke mana pun.</p>
         </details>
       </div>
     </section>
@@ -363,9 +376,9 @@
       <span class="logo-icon">D</span>
       DedupeGuard
     </a>
-    <p>Smart File Management. Better Storage.</p>
-    <p class="footer-links"><a href="#pricing">Pricing</a> · <a href="checkout.html">Checkout</a> · <a href="analytics.html">Analytics</a></p>
-    <small>© 2026 DedupeGuard. All rights reserved.</small>
+    <p>Pengelolaan File Pintar. Penyimpanan Lebih Lega.</p>
+    <p class="footer-links"><a href="#pricing">Harga</a> · <a href="legal.html">Syarat dan Privasi</a></p>
+    <small>© 2026 DedupeGuard. Dibuat oleh Kelompok 5 AI.</small>
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

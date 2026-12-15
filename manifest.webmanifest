@@ -1,0 +1,14 @@
+{
+  "name": "DedupeGuard - Deteksi File Duplikat",
+  "short_name": "DedupeGuard",
+  "description": "Temukan file duplikat langsung di browser tanpa unggah ke server.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3478d4",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

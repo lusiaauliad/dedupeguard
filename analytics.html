@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Analytics - DedupeGuard</title>
+  <title>Dashboard Analytics | DedupeGuard</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="analytics.css">
 </head>
@@ -14,17 +16,17 @@
       <span class="logo-icon">D</span>
       DedupeGuard
     </a>
-    <small class="sidebar-sub">Analytics Console</small>
+    <small class="sidebar-sub">Dashboard Admin</small>
 
     <nav class="sidebar-nav" id="sidebarNav">
       <button type="button" class="nav-item active" data-view="overview"><span>▦</span> Overview</button>
-      <button type="button" class="nav-item" data-view="scans"><span>⌕</span> Scan Analytics</button>
-      <button type="button" class="nav-item" data-view="sales"><span>▲</span> Sales & Revenue</button>
-      <button type="button" class="nav-item" data-view="orders"><span>☰</span> Orders</button>
+      <button type="button" class="nav-item" data-view="scans"><span>⌕</span> Analitik Pemindaian</button>
+      <button type="button" class="nav-item" data-view="sales"><span>▲</span> Penjualan</button>
+      <button type="button" class="nav-item" data-view="orders"><span>☰</span> Pesanan</button>
     </nav>
 
     <div class="sidebar-footer">
-      <a href="index.html" class="sidebar-link">← Back to website</a>
+      <a href="index.html" class="sidebar-link">← Kembali ke website</a>
     </div>
   </aside>
 
@@ -32,47 +34,47 @@
 
   <div class="console">
     <header class="topbar">
-      <button class="menu-toggle" id="sidebarToggle" aria-label="Open sidebar">☰</button>
+      <button class="menu-toggle" id="sidebarToggle" aria-label="Buka sidebar">☰</button>
       <div>
         <h2 id="pageTitle">Overview</h2>
-        <small class="muted" id="pageSubtitle">All data is read from this browser (IndexedDB &amp; localStorage).</small>
+        <small class="muted" id="pageSubtitle">Semua data dibaca dari browser ini (IndexedDB &amp; localStorage).</small>
       </div>
       <div class="topbar-actions">
-        <div class="segmented" id="periodTabs" role="tablist" aria-label="Period">
-          <button type="button" class="seg-btn active" data-period="daily">Daily</button>
-          <button type="button" class="seg-btn" data-period="weekly">Weekly</button>
-          <button type="button" class="seg-btn" data-period="monthly">Monthly</button>
+        <div class="segmented" id="periodTabs" role="tablist" aria-label="Periode">
+          <button type="button" class="seg-btn active" data-period="daily">Harian</button>
+          <button type="button" class="seg-btn" data-period="weekly">Mingguan</button>
+          <button type="button" class="seg-btn" data-period="monthly">Bulanan</button>
         </div>
-        <button type="button" class="secondary-button small" id="demoButton">Load demo data</button>
+        <button type="button" class="secondary-button small" id="demoButton">Muat data demo</button>
       </div>
     </header>
 
     <div class="demo-pill" id="demoPill" hidden>
-      Showing demo data mixed with your real data.
-      <button type="button" class="text-button" id="clearDemo">Remove demo data</button>
+      Menampilkan data demo yang tercampur dengan data asli.
+      <button type="button" class="text-button" id="clearDemo">Hapus data demo</button>
     </div>
 
     <!-- OVERVIEW -->
     <section class="view active" id="view-overview">
       <div class="kpi-grid">
-        <article class="kpi"><span class="kpi-label">Total Revenue</span><strong class="kpi-value" id="kRevenue">Rp0</strong><small class="kpi-sub" id="kRevenueSub">Paid orders, incl. PPN</small></article>
-        <article class="kpi"><span class="kpi-label">Paid Orders</span><strong class="kpi-value" id="kOrders">0</strong><small class="kpi-sub" id="kOrdersSub">Checkout transactions</small></article>
-        <article class="kpi"><span class="kpi-label">Avg. Order Value</span><strong class="kpi-value" id="kAov">Rp0</strong><small class="kpi-sub">Revenue / orders</small></article>
-        <article class="kpi"><span class="kpi-label">Total Scans</span><strong class="kpi-value" id="kScans">0</strong><small class="kpi-sub" id="kScansSub">0 files checked</small></article>
-        <article class="kpi"><span class="kpi-label">Duplicates Found</span><strong class="kpi-value highlight" id="kDupes">0</strong><small class="kpi-sub" id="kDupeRate">0% duplicate rate</small></article>
-        <article class="kpi"><span class="kpi-label">Storage Recoverable</span><strong class="kpi-value" id="kSaved">0 B</strong><small class="kpi-sub">Sum of duplicate sizes</small></article>
+        <article class="kpi"><span class="kpi-label">Total Pendapatan</span><strong class="kpi-value" id="kRevenue">Rp0</strong><small class="kpi-sub" id="kRevenueSub">Pesanan lunas, termasuk PPN</small></article>
+        <article class="kpi"><span class="kpi-label">Pesanan Lunas</span><strong class="kpi-value" id="kOrders">0</strong><small class="kpi-sub" id="kOrdersSub">Transaksi checkout</small></article>
+        <article class="kpi"><span class="kpi-label">Rata-rata Pesanan</span><strong class="kpi-value" id="kAov">Rp0</strong><small class="kpi-sub">Pendapatan / pesanan</small></article>
+        <article class="kpi"><span class="kpi-label">Total Pemindaian</span><strong class="kpi-value" id="kScans">0</strong><small class="kpi-sub" id="kScansSub">0 file diperiksa</small></article>
+        <article class="kpi"><span class="kpi-label">Duplikat Ditemukan</span><strong class="kpi-value highlight" id="kDupes">0</strong><small class="kpi-sub" id="kDupeRate">0% rasio duplikat</small></article>
+        <article class="kpi"><span class="kpi-label">Ruang Bisa Dihemat</span><strong class="kpi-value" id="kSaved">0 B</strong><small class="kpi-sub">Total ukuran duplikat</small></article>
       </div>
 
       <div class="grid-2">
         <div class="card">
           <div class="card-header">
-            <div><h3>Revenue</h3><small class="muted" id="revChartLabel">Last 14 days</small></div>
+            <div><h3>Pendapatan</h3><small class="muted" id="revChartLabel">14 hari terakhir</small></div>
           </div>
           <div id="overviewRevenueChart" class="chart-container"></div>
         </div>
         <div class="card">
           <div class="card-header">
-            <div><h3>Duplicates Found</h3><small class="muted" id="dupChartLabel">Last 14 days</small></div>
+            <div><h3>Duplikat Ditemukan</h3><small class="muted" id="dupChartLabel">14 hari terakhir</small></div>
           </div>
           <div id="overviewScanChart" class="chart-container"></div>
         </div>
@@ -80,8 +82,8 @@
 
       <div class="card">
         <div class="card-header">
-          <div><h3>Recent Orders</h3><small class="muted">Latest checkout transactions</small></div>
-          <button type="button" class="text-button" data-goto="orders">View all →</button>
+          <div><h3>Pesanan Terbaru</h3><small class="muted">Transaksi checkout terakhir</small></div>
+          <button type="button" class="text-button" data-goto="orders">Lihat semua →</button>
         </div>
         <div class="table-wrap"><table class="data-table" id="recentOrdersTable"></table></div>
       </div>
@@ -90,33 +92,33 @@
     <!-- SCANS -->
     <section class="view" id="view-scans">
       <div class="kpi-grid kpi-compact">
-        <article class="kpi"><span class="kpi-label">Scans</span><strong class="kpi-value" id="sScans">0</strong></article>
-        <article class="kpi"><span class="kpi-label">Files Checked</span><strong class="kpi-value" id="sFiles">0</strong></article>
-        <article class="kpi"><span class="kpi-label">Data Scanned</span><strong class="kpi-value" id="sBytes">0 B</strong></article>
-        <article class="kpi"><span class="kpi-label">Wasted Space</span><strong class="kpi-value highlight" id="sWasted">0 B</strong></article>
+        <article class="kpi"><span class="kpi-label">Pemindaian</span><strong class="kpi-value" id="sScans">0</strong></article>
+        <article class="kpi"><span class="kpi-label">File Diperiksa</span><strong class="kpi-value" id="sFiles">0</strong></article>
+        <article class="kpi"><span class="kpi-label">Data Dipindai</span><strong class="kpi-value" id="sBytes">0 B</strong></article>
+        <article class="kpi"><span class="kpi-label">Ruang Terbuang</span><strong class="kpi-value highlight" id="sWasted">0 B</strong></article>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <div><h3>Scan Activity</h3><small class="muted">Files checked vs duplicates found</small></div>
-          <button type="button" class="primary-button small" id="exportScans">⬇ Export CSV</button>
+          <div><h3>Aktivitas Pemindaian</h3><small class="muted">File diperiksa vs duplikat ditemukan</small></div>
+          <button type="button" class="primary-button small" id="exportScans">⬇ Ekspor CSV</button>
         </div>
         <div id="scanChart" class="chart-container"></div>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <div class="card-header"><div><h3>Wasted Space by File Type</h3><small class="muted">Where duplicates take up room</small></div></div>
+          <div class="card-header"><div><h3>Ruang Terbuang per Tipe File</h3><small class="muted">Tipe file yang paling banyak duplikatnya</small></div></div>
           <div id="categoryDonut" class="donut-wrap"></div>
         </div>
         <div class="card">
-          <div class="card-header"><div><h3>File Type Breakdown</h3><small class="muted">Files, duplicates and duplicate rate</small></div></div>
+          <div class="card-header"><div><h3>Rincian Tipe File</h3><small class="muted">Jumlah file, duplikat, dan rasio duplikat</small></div></div>
           <div class="table-wrap"><table class="data-table" id="categoryTable"></table></div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-header"><div><h3>Scan Log</h3><small class="muted">Every scan saved on this device</small></div></div>
+        <div class="card-header"><div><h3>Log Pemindaian</h3><small class="muted">Semua pemindaian yang tersimpan di perangkat ini</small></div></div>
         <div class="table-wrap"><table class="data-table" id="scanTable"></table></div>
       </div>
     </section>
@@ -124,38 +126,38 @@
     <!-- SALES -->
     <section class="view" id="view-sales">
       <div class="kpi-grid kpi-compact">
-        <article class="kpi"><span class="kpi-label">Gross Revenue</span><small class="muted">Incl. PPN</small><strong class="kpi-value" id="rGross">Rp0</strong></article>
-        <article class="kpi"><span class="kpi-label">Net Revenue</span><small class="muted">Excl. PPN</small><strong class="kpi-value" id="rNet">Rp0</strong></article>
-        <article class="kpi"><span class="kpi-label">PPN Collected</span><small class="muted">11%</small><strong class="kpi-value" id="rTax">Rp0</strong></article>
-        <article class="kpi"><span class="kpi-label">Discounts Given</span><small class="muted">Promo codes</small><strong class="kpi-value" id="rDiscount">Rp0</strong></article>
-        <article class="kpi"><span class="kpi-label">MRR (est.)</span><small class="muted">Active subscriptions</small><strong class="kpi-value highlight" id="rMrr">Rp0</strong></article>
+        <article class="kpi"><span class="kpi-label">Pendapatan Kotor</span><small class="muted">Termasuk PPN</small><strong class="kpi-value" id="rGross">Rp0</strong></article>
+        <article class="kpi"><span class="kpi-label">Pendapatan Bersih</span><small class="muted">Tanpa PPN</small><strong class="kpi-value" id="rNet">Rp0</strong></article>
+        <article class="kpi"><span class="kpi-label">PPN Terkumpul</span><small class="muted">11%</small><strong class="kpi-value" id="rTax">Rp0</strong></article>
+        <article class="kpi"><span class="kpi-label">Total Diskon</span><small class="muted">Kode promo</small><strong class="kpi-value" id="rDiscount">Rp0</strong></article>
+        <article class="kpi"><span class="kpi-label">MRR (perkiraan)</span><small class="muted">Paket yang masih aktif</small><strong class="kpi-value highlight" id="rMrr">Rp0</strong></article>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <div><h3>Sales Performance</h3><small class="muted" id="salesChartLabel">Gross revenue per period</small></div>
-          <button type="button" class="primary-button small" id="exportSales">⬇ Export CSV</button>
+          <div><h3>Performa Penjualan</h3><small class="muted" id="salesChartLabel">Pendapatan kotor per periode</small></div>
+          <button type="button" class="primary-button small" id="exportSales">⬇ Ekspor CSV</button>
         </div>
         <div id="salesChart" class="chart-container"></div>
       </div>
 
       <div class="grid-3">
         <div class="card">
-          <div class="card-header"><h3>Revenue by Plan</h3></div>
+          <div class="card-header"><h3>Pendapatan per Paket</h3></div>
           <div id="planBreakdown" class="breakdown"></div>
         </div>
         <div class="card">
-          <div class="card-header"><h3>Payment Methods</h3></div>
+          <div class="card-header"><h3>Metode Pembayaran</h3></div>
           <div id="methodBreakdown" class="breakdown"></div>
         </div>
         <div class="card">
-          <div class="card-header"><h3>Promo Codes</h3></div>
+          <div class="card-header"><h3>Kode Promo</h3></div>
           <div id="promoBreakdown" class="breakdown"></div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-header"><div><h3>Top Cities</h3><small class="muted">Where your customers are</small></div></div>
+        <div class="card-header"><div><h3>Kota Teratas</h3><small class="muted">Asal pelanggan</small></div></div>
         <div id="cityBreakdown" class="breakdown"></div>
       </div>
     </section>
@@ -164,15 +166,15 @@
     <section class="view" id="view-orders">
       <div class="card">
         <div class="card-header">
-          <div><h3>All Orders</h3><small class="muted" id="ordersCount">0 orders</small></div>
+          <div><h3>Semua Pesanan</h3><small class="muted" id="ordersCount">0 pesanan</small></div>
           <div class="report-actions">
-            <input type="search" id="orderSearch" class="search-input" placeholder="Search name, email, order ID...">
+            <input type="search" id="orderSearch" class="search-input" placeholder="Cari nama, email, ID pesanan...">
             <select id="planFilter" class="search-input">
-              <option value="">All plans</option>
+              <option value="">Semua paket</option>
               <option value="pro">Pro</option>
-              <option value="team">Team</option>
+              <option value="team">Tim</option>
             </select>
-            <button type="button" class="primary-button small" id="exportOrders">⬇ Export CSV</button>
+            <button type="button" class="primary-button small" id="exportOrders">⬇ Ekspor CSV</button>
           </div>
         </div>
         <div class="table-wrap"><table class="data-table" id="ordersTable"></table></div>

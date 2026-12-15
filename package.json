@@ -2,9 +2,10 @@
   "name": "dedupeguard",
   "version": "1.1.0",
   "private": true,
-  "description": "Smart duplicate file detection in the browser",
+  "description": "Deteksi file duplikat di browser dengan SHA-256",
   "scripts": {
-    "dev": "npx --yes serve -l 5500 ."
+    "dev": "npx --yes serve -l 5500 .",
+    "test": "node --check script.js && node --check checkout.js && node --check analytics.js && node --check payment-success.js && node --test tests/plans.test.cjs && node tests/validate-dom.cjs"
   },
   "license": "MIT"
 }

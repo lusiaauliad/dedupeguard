@@ -15,10 +15,20 @@ const state = {
 };
 
 const VIEW_TITLES = {
-  overview: ["Overview", "All data is read from this browser (IndexedDB & localStorage)."],
-  scans: ["Scan Analytics", "How much duplicate data your scans are finding."],
-  sales: ["Sales & Revenue", "Subscription revenue from the checkout."],
-  orders: ["Orders", "Every checkout transaction."]
+  overview: ["Overview", "Semua data dibaca dari browser ini (IndexedDB & localStorage)."],
+  scans: ["Analitik Pemindaian", "Seberapa banyak data duplikat yang ditemukan."],
+  sales: ["Penjualan", "Pendapatan paket dari checkout."],
+  orders: ["Pesanan", "Semua transaksi checkout."]
+};
+
+const CATEGORY_LABELS = {
+  Images: "Gambar",
+  Videos: "Video",
+  Documents: "Dokumen",
+  Audio: "Audio",
+  Archives: "Arsip",
+  Code: "Kode",
+  Other: "Lainnya"
 };
 
 const CATEGORY_COLORS = {
@@ -83,7 +93,7 @@ function downloadCsv(filename, rows) {
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
-  showToast("CSV downloaded.", "success");
+  showToast("CSV berhasil diunduh.", "success");
 }
 
 // ---------- DATA LOADING ----------
@@ -179,7 +189,7 @@ function buildBuckets(period) {
 }
 
 function periodLabel() {
-  return { daily: "Last 14 days", weekly: "Last 8 weeks", monthly: "Last 6 months" }[state.period];
+  return { daily: "14 hari terakhir", weekly: "8 minggu terakhir", monthly: "6 bulan terakhir" }[state.period];
 }
 
 function inRange(items, start, end) {
@@ -222,14 +232,14 @@ function renderBarChart(container, series, { format = v => v, short = v => v, se
           </div>`;
       }).join("")}
     </div>
-    ${empty ? `<p class="chart-empty">No data in this period yet.</p>` : ""}
+    ${empty ? `<p class="chart-empty">Belum ada data di periode ini.</p>` : ""}
   `;
 }
 
 function renderDonut(container, entries, format) {
   const total = entries.reduce((sum, e) => sum + e.value, 0);
   if (!total) {
-    container.innerHTML = `<p class="chart-empty static">No duplicates recorded yet.</p>`;
+    container.innerHTML = `<p class="chart-empty static">Belum ada duplikat tercatat.</p>`;
     return;
   }
 
@@ -256,7 +266,7 @@ function renderDonut(container, entries, format) {
   `;
 }
 
-function renderBreakdown(container, entries, format, emptyText = "No data yet.") {
+function renderBreakdown(container, entries, format, emptyText = "Belum ada data.") {
   const max = Math.max(1, ...entries.map(e => e.value));
   if (!entries.length) {
     container.innerHTML = `<p class="chart-empty static">${emptyText}</p>`;
@@ -329,20 +339,20 @@ function categoryTotals() {
 
 function orderRows(orders) {
   if (!orders.length) {
-    return `<tbody><tr><td class="empty-cell" colspan="7">No orders yet. Complete a checkout or load demo data.</td></tr></tbody>`;
+    return `<tbody><tr><td class="empty-cell" colspan="7">Belum ada pesanan. Selesaikan checkout atau muat data demo.</td></tr></tbody>`;
   }
   return `
-    <thead><tr><th>Order ID</th><th>Date</th><th>Customer</th><th>Plan</th><th>Payment</th><th class="num">Total</th><th>Status</th></tr></thead>
+    <thead><tr><th>ID Pesanan</th><th>Tanggal</th><th>Pelanggan</th><th>Paket</th><th>Pembayaran</th><th class="num">Total</th><th>Status</th></tr></thead>
     <tbody>
       ${orders.map(o => `
         <tr>
           <td><strong>${escapeHTML(o.orderId)}</strong>${o.demo ? ' <span class="tag-demo">demo</span>' : ""}</td>
           <td>${formatDate(o.date, true)}</td>
           <td>${escapeHTML(o.name)}<small>${escapeHTML(o.email)}</small></td>
-          <td><span class="badge plan-${escapeHTML(o.plan)}">${escapeHTML(PLANS[o.plan]?.name || o.plan)}</span><small>${escapeHTML(o.billing)}</small></td>
+          <td><span class="badge plan-${escapeHTML(o.plan)}">${escapeHTML(PLANS[o.plan]?.name || o.plan)}</span><small>${o.billing === "yearly" ? "tahunan" : "bulanan"}</small></td>
           <td>${escapeHTML(o.methodLabel || o.method)}</td>
           <td class="num"><strong>${formatRupiah(o.total)}</strong></td>
-          <td><span class="badge status-${escapeHTML(o.status)}">${escapeHTML(o.status)}</span></td>
+          <td><span class="badge status-${escapeHTML(o.status)}">${o.status === "paid" ? "lunas" : escapeHTML(o.status)}</span></td>
         </tr>`).join("")}
     </tbody>`;
 }
@@ -354,12 +364,12 @@ function renderOverview() {
 
   $("#kRevenue").textContent = formatRupiah(revenue);
   $("#kOrders").textContent = paid.length;
-  $("#kOrdersSub").textContent = `${paid.filter(o => o.plan === "pro").length} Pro · ${paid.filter(o => o.plan === "team").length} Team`;
+  $("#kOrdersSub").textContent = `${paid.filter(o => o.plan === "pro").length} Pro · ${paid.filter(o => o.plan === "team").length} Tim`;
   $("#kAov").textContent = formatRupiah(paid.length ? revenue / paid.length : 0);
   $("#kScans").textContent = state.scans.length;
-  $("#kScansSub").textContent = `${totals.files.toLocaleString("id-ID")} files checked`;
+  $("#kScansSub").textContent = `${totals.files.toLocaleString("id-ID")} file diperiksa`;
   $("#kDupes").textContent = totals.dupes.toLocaleString("id-ID");
-  $("#kDupeRate").textContent = `${totals.files ? ((totals.dupes / totals.files) * 100).toFixed(1) : 0}% duplicate rate`;
+  $("#kDupeRate").textContent = `${totals.files ? ((totals.dupes / totals.files) * 100).toFixed(1) : 0}% rasio duplikat`;
   $("#kSaved").textContent = formatSize(totals.wasted);
 
   $("#revChartLabel").textContent = periodLabel();
@@ -386,31 +396,31 @@ function renderScans() {
 
   const series = seriesFor(state.scans, items => items.reduce((s, x) => s + (x.totalFiles || 0), 0))
     .map(point => ({ ...point, second: point.items.reduce((s, x) => s + (x.duplicates || 0), 0) }));
-  renderBarChart($("#scanChart"), series, { secondary: { a: "Files checked", b: "Duplicates" } });
+  renderBarChart($("#scanChart"), series, { secondary: { a: "File diperiksa", b: "Duplikat" } });
 
   const cats = categoryTotals();
   const donutEntries = Object.entries(cats)
     .filter(([, v]) => v.wasted > 0)
     .sort((a, b) => b[1].wasted - a[1].wasted)
-    .map(([label, v]) => ({ label, value: v.wasted, color: CATEGORY_COLORS[label] || CATEGORY_COLORS.Other }));
+    .map(([key, v]) => ({ label: CATEGORY_LABELS[key] || key, value: v.wasted, color: CATEGORY_COLORS[key] || CATEGORY_COLORS.Other }));
   renderDonut($("#categoryDonut"), donutEntries, formatSize);
 
   const catRows = Object.entries(cats).sort((a, b) => b[1].files - a[1].files);
   $("#categoryTable").innerHTML = catRows.length ? `
-    <thead><tr><th>Type</th><th class="num">Files</th><th class="num">Duplicates</th><th class="num">Rate</th><th class="num">Wasted</th></tr></thead>
+    <thead><tr><th>Tipe</th><th class="num">File</th><th class="num">Duplikat</th><th class="num">Rasio</th><th class="num">Terbuang</th></tr></thead>
     <tbody>${catRows.map(([cat, v]) => `
       <tr>
-        <td><i class="cat-dot" style="background:${CATEGORY_COLORS[cat] || CATEGORY_COLORS.Other}"></i>${escapeHTML(cat)}</td>
+        <td><i class="cat-dot" style="background:${CATEGORY_COLORS[cat] || CATEGORY_COLORS.Other}"></i>${escapeHTML(CATEGORY_LABELS[cat] || cat)}</td>
         <td class="num">${v.files.toLocaleString("id-ID")}</td>
         <td class="num">${v.duplicates.toLocaleString("id-ID")}</td>
         <td class="num">${v.files ? ((v.duplicates / v.files) * 100).toFixed(1) : 0}%</td>
         <td class="num">${formatSize(v.wasted)}</td>
       </tr>`).join("")}
-    </tbody>` : `<tbody><tr><td class="empty-cell">Run a new scan to collect file type data.</td></tr></tbody>`;
+    </tbody>` : `<tbody><tr><td class="empty-cell">Lakukan pemindaian baru untuk mengumpulkan data tipe file.</td></tr></tbody>`;
 
   const log = [...state.scans].reverse();
   $("#scanTable").innerHTML = log.length ? `
-    <thead><tr><th>Scan</th><th>Date</th><th class="num">Files</th><th class="num">Data</th><th class="num">Duplicates</th><th class="num">Wasted</th><th>Plan</th></tr></thead>
+    <thead><tr><th>Pemindaian</th><th>Tanggal</th><th class="num">File</th><th class="num">Data</th><th class="num">Duplikat</th><th class="num">Terbuang</th><th>Paket</th></tr></thead>
     <tbody>${log.slice(0, 20).map(s => `
       <tr>
         <td><strong>#${s.id}</strong>${s.demo ? ' <span class="tag-demo">demo</span>' : ""}</td>
@@ -421,8 +431,8 @@ function renderScans() {
         <td class="num">${formatSize(s.savedSpace)}</td>
         <td>${escapeHTML(PLANS[s.plan]?.name || "-")}</td>
       </tr>`).join("")}
-      ${log.length > 20 ? `<tr><td class="empty-cell" colspan="7">Showing the latest 20 of ${log.length} scans. Use Export CSV for the full log.</td></tr>` : ""}
-    </tbody>` : `<tbody><tr><td class="empty-cell">No scans yet. Scan some files on the website or load demo data.</td></tr></tbody>`;
+      ${log.length > 20 ? `<tr><td class="empty-cell" colspan="7">Menampilkan 20 terbaru dari ${log.length} pemindaian. Gunakan Ekspor CSV untuk log lengkap.</td></tr>` : ""}
+    </tbody>` : `<tbody><tr><td class="empty-cell">Belum ada pemindaian. Pindai file di website atau muat data demo.</td></tr></tbody>`;
 }
 
 // ---------- RENDER: SALES ----------
@@ -438,27 +448,27 @@ function renderSales() {
   $("#rDiscount").textContent = formatRupiah(paid.reduce((s, o) => s + (o.discount || 0), 0));
   $("#rMrr").textContent = formatRupiah(mrr());
 
-  $("#salesChartLabel").textContent = `Gross revenue · ${periodLabel()}`;
+  $("#salesChartLabel").textContent = `Pendapatan kotor · ${periodLabel()}`;
   renderBarChart($("#salesChart"),
     seriesFor(paid, items => items.reduce((s, o) => s + o.total, 0)),
     { format: formatRupiah, short: shortRupiah });
 
-  const withSub = entries => entries.map(e => ({ ...e, sub: `${e.count} order(s)` }));
+  const withSub = entries => entries.map(e => ({ ...e, sub: `${e.count} pesanan` }));
 
   renderBreakdown($("#planBreakdown"),
-    withSub(groupSum(paid, o => `${PLANS[o.plan]?.name || o.plan} · ${o.billing}`, o => o.total)), formatRupiah);
+    withSub(groupSum(paid, o => `${PLANS[o.plan]?.name || o.plan} · ${o.billing === "yearly" ? "tahunan" : "bulanan"}`, o => o.total)), formatRupiah);
 
   renderBreakdown($("#methodBreakdown"),
-    withSub(groupSum(paid, o => ({ qris: "QRIS", va: "Virtual Account", ewallet: "E-Wallet", card: "Card" })[o.method] || o.method, o => o.total)),
+    withSub(groupSum(paid, o => ({ qris: "QRIS", va: "Virtual Account", ewallet: "E-Wallet", card: "Kartu" })[o.method] || o.method, o => o.total)),
     formatRupiah);
 
   renderBreakdown($("#promoBreakdown"),
     groupSum(paid.filter(o => o.promoCode), o => o.promoCode, o => o.discount || 0)
-      .map(e => ({ ...e, sub: `Used ${e.count}× · discount given` })),
-    formatRupiah, "No promo codes used yet.");
+      .map(e => ({ ...e, sub: `Dipakai ${e.count}× · total diskon` })),
+    formatRupiah, "Belum ada kode promo yang dipakai.");
 
   renderBreakdown($("#cityBreakdown"),
-    withSub(groupSum(paid, o => o.city || "Unknown", o => o.total)).slice(0, 8), formatRupiah);
+    withSub(groupSum(paid, o => o.city || "Tidak diketahui", o => o.total)).slice(0, 8), formatRupiah);
 }
 
 // ---------- RENDER: ORDERS ----------
@@ -475,7 +485,7 @@ function filteredOrders() {
 
 function renderOrders() {
   const list = filteredOrders();
-  $("#ordersCount").textContent = `${list.length} of ${state.orders.length} orders`;
+  $("#ordersCount").textContent = `${list.length} dari ${state.orders.length} pesanan`;
   $("#ordersTable").innerHTML = orderRows(list);
 }
 
@@ -487,16 +497,16 @@ $("#planFilter").addEventListener("change", renderOrders);
 const today = () => new Date().toISOString().slice(0, 10);
 
 $("#exportOrders").addEventListener("click", () => {
-  downloadCsv(`dedupeguard-orders-${today()}.csv`, [
-    ["Order ID", "Date", "Name", "Email", "Phone", "City", "Company", "Plan", "Billing", "Payment", "Promo", "Subtotal", "Discount", "PPN", "Total", "Status"],
+  downloadCsv(`dedupeguard-pesanan-${today()}.csv`, [
+    ["ID Pesanan", "Tanggal", "Nama", "Email", "No HP", "Kota", "Perusahaan", "Paket", "Periode", "Pembayaran", "Promo", "Subtotal", "Diskon", "PPN", "Total", "Status"],
     ...filteredOrders().map(o => [o.orderId, o.date, o.name, o.email, o.phone, o.city, o.company, o.plan, o.billing, o.methodLabel, o.promoCode, o.subtotal, o.discount, o.tax, o.total, o.status])
   ]);
 });
 
 $("#exportSales").addEventListener("click", () => {
   const series = seriesFor(paidOrders(), items => items.reduce((s, o) => s + o.total, 0));
-  downloadCsv(`dedupeguard-sales-${state.period}-${today()}.csv`, [
-    ["Period", "Orders", "Gross revenue", "PPN", "Net revenue"],
+  downloadCsv(`dedupeguard-penjualan-${state.period}-${today()}.csv`, [
+    ["Periode", "Pesanan", "Pendapatan kotor", "PPN", "Pendapatan bersih"],
     ...series.map(p => {
       const tax = p.items.reduce((s, o) => s + o.tax, 0);
       return [p.label, p.items.length, p.value, tax, p.value - tax];
@@ -505,8 +515,8 @@ $("#exportSales").addEventListener("click", () => {
 });
 
 $("#exportScans").addEventListener("click", () => {
-  downloadCsv(`dedupeguard-scans-${today()}.csv`, [
-    ["Scan ID", "Date", "Files", "Bytes scanned", "Duplicates", "Duplicate groups", "Wasted bytes", "Plan"],
+  downloadCsv(`dedupeguard-pemindaian-${today()}.csv`, [
+    ["ID Pemindaian", "Tanggal", "File", "Byte dipindai", "Duplikat", "Kelompok duplikat", "Byte terbuang", "Paket"],
     ...state.scans.map(s => [s.id, s.date, s.totalFiles, s.totalSize || "", s.duplicates, s.groups ?? "", s.savedSpace, s.plan || ""])
   ]);
 });
@@ -598,7 +608,7 @@ async function loadDemoData() {
   await new Promise(resolve => { store.transaction.oncomplete = resolve; });
   db.close();
   await loadData();
-  showToast("Demo data loaded.", "success");
+  showToast("Data demo dimuat.", "success");
 }
 
 async function clearDemoData() {
@@ -616,7 +626,7 @@ async function clearDemoData() {
   await new Promise(resolve => { tx.oncomplete = resolve; });
   db.close();
   await loadData();
-  showToast("Demo data removed.");
+  showToast("Data demo dihapus.");
 }
 
 $("#demoButton").addEventListener("click", loadDemoData);

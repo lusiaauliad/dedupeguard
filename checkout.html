@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Checkout - DedupeGuard</title>
+  <title>Checkout | DedupeGuard</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="checkout.css">
 </head>
@@ -14,19 +16,19 @@
       <span class="logo-icon">D</span>
       DedupeGuard
     </a>
-    <span class="secure-note">🔒 Secure checkout</span>
-    <a href="index.html#pricing" class="nav-button">← Back to Plans</a>
+    <span class="secure-note">🔒 Checkout aman</span>
+    <a href="index.html#pricing" class="nav-button">← Kembali ke Paket</a>
   </header>
 
   <div class="demo-banner">
-    Demo mode: no real payment is processed and no payment data leaves your browser.
+    Mode demo: tidak ada pembayaran sungguhan, dan data pembayaran tidak keluar dari browser kamu.
   </div>
 
   <main class="checkout-wrap">
     <ol class="stepper" id="stepper">
-      <li class="active" data-step="1"><span>1</span> Details</li>
-      <li data-step="2"><span>2</span> Payment</li>
-      <li data-step="3"><span>3</span> Confirmation</li>
+      <li class="active" data-step="1"><span>1</span> Data Diri</li>
+      <li data-step="2"><span>2</span> Pembayaran</li>
+      <li data-step="3"><span>3</span> Konfirmasi</li>
     </ol>
 
     <div class="checkout-grid" id="checkoutGrid">
@@ -35,74 +37,74 @@
 
         <!-- STEP 1: DETAILS -->
         <fieldset class="step-panel active" data-panel="1">
-          <legend>Your Details</legend>
+          <legend>Data Diri</legend>
 
           <div class="field">
-            <label for="fullName">Full name</label>
+            <label for="fullName">Nama lengkap</label>
             <input id="fullName" name="fullName" autocomplete="name" placeholder="Lusia Aulia" required>
             <small class="error"></small>
           </div>
 
           <div class="field">
             <label for="email">Email</label>
-            <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="kamu@email.com" required>
             <small class="error"></small>
           </div>
 
           <div class="field-row">
             <div class="field">
-              <label for="phone">WhatsApp number</label>
+              <label for="phone">Nomor WhatsApp</label>
               <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" required>
               <small class="error"></small>
             </div>
             <div class="field">
-              <label for="company">Company <span class="optional">(optional)</span></label>
-              <input id="company" name="company" autocomplete="organization" placeholder="Company name">
+              <label for="company">Perusahaan <span class="optional">(opsional)</span></label>
+              <input id="company" name="company" autocomplete="organization" placeholder="Nama perusahaan">
               <small class="error"></small>
             </div>
           </div>
 
           <div class="field">
-            <label for="city">City</label>
+            <label for="city">Kota</label>
             <input id="city" name="city" autocomplete="address-level2" placeholder="Semarang" required>
             <small class="error"></small>
           </div>
 
-          <button type="button" class="primary-button full" id="toPayment">Continue to Payment →</button>
+          <button type="button" class="primary-button full" id="toPayment">Lanjut ke Pembayaran →</button>
         </fieldset>
 
         <!-- STEP 2: PAYMENT -->
         <fieldset class="step-panel" data-panel="2">
-          <legend>Payment Method</legend>
+          <legend>Metode Pembayaran</legend>
 
-          <div class="pay-methods" role="radiogroup" aria-label="Payment method">
+          <div class="pay-methods" role="radiogroup" aria-label="Metode pembayaran">
             <label class="pay-option">
               <input type="radio" name="method" value="qris" checked>
-              <span><strong>QRIS</strong><small>Scan with any e-wallet or m-banking</small></span>
+              <span><strong>QRIS</strong><small>Scan dengan e-wallet atau m-banking apa pun</small></span>
             </label>
             <label class="pay-option">
               <input type="radio" name="method" value="va">
-              <span><strong>Virtual Account</strong><small>Bank transfer</small></span>
+              <span><strong>Virtual Account</strong><small>Transfer bank</small></span>
             </label>
             <label class="pay-option">
               <input type="radio" name="method" value="ewallet">
-              <span><strong>E-Wallet</strong><small>Pay from your e-wallet app</small></span>
+              <span><strong>E-Wallet</strong><small>Bayar dari aplikasi e-wallet</small></span>
             </label>
             <label class="pay-option">
               <input type="radio" name="method" value="card">
-              <span><strong>Credit / Debit Card</strong><small>Visa, Mastercard, JCB</small></span>
+              <span><strong>Kartu Kredit / Debit</strong><small>Visa, Mastercard, JCB</small></span>
             </label>
           </div>
 
           <!-- QRIS -->
           <div class="method-panel active" data-method="qris">
             <div class="qris-box">
-              <canvas id="qrisCanvas" width="180" height="180" aria-label="Demo QR code"></canvas>
+              <canvas id="qrisCanvas" width="180" height="180" aria-label="Kode QR demo"></canvas>
               <div>
-                <strong>Scan to pay</strong>
-                <p>Open any e-wallet or mobile banking app and scan this code. The amount is filled in automatically.</p>
-                <p class="qris-amount">Amount: <span id="qrisAmount">Rp0</span></p>
-                <small>Code expires in <span id="qrisTimer">15:00</span></small>
+                <strong>Scan untuk bayar</strong>
+                <p>Buka aplikasi e-wallet atau mobile banking, lalu scan kode ini. Nominal terisi otomatis. (QR demo, tidak bisa dibayar sungguhan.)</p>
+                <p class="qris-amount">Nominal: <span id="qrisAmount">Rp0</span></p>
+                <small>Kode berlaku <span id="qrisTimer">15:00</span></small>
               </div>
             </div>
           </div>
@@ -110,7 +112,7 @@
           <!-- VIRTUAL ACCOUNT -->
           <div class="method-panel" data-method="va">
             <div class="field">
-              <label for="bank">Choose bank</label>
+              <label for="bank">Pilih bank</label>
               <select id="bank" name="bank">
                 <option value="BCA">BCA</option>
                 <option value="BNI">BNI</option>
@@ -120,12 +122,12 @@
               </select>
             </div>
             <div class="va-box">
-              <small>Virtual account number</small>
+              <small>Nomor virtual account</small>
               <div class="va-number">
                 <strong id="vaNumber">-</strong>
-                <button type="button" class="text-button" id="copyVa">Copy</button>
+                <button type="button" class="text-button" id="copyVa">Salin</button>
               </div>
-              <small>Transfer the exact total amount before the deadline.</small>
+              <small>Transfer sesuai total tagihan sebelum batas waktu.</small>
             </div>
           </div>
 
@@ -138,7 +140,7 @@
               <label><input type="radio" name="wallet" value="ShopeePay"><span>ShopeePay</span></label>
             </div>
             <div class="field">
-              <label for="walletPhone">E-wallet phone number</label>
+              <label for="walletPhone">Nomor HP e-wallet</label>
               <input id="walletPhone" name="walletPhone" type="tel" placeholder="08xxxxxxxxxx">
               <small class="error"></small>
             </div>
@@ -147,19 +149,19 @@
           <!-- CARD -->
           <div class="method-panel" data-method="card">
             <div class="field">
-              <label for="cardName">Name on card</label>
+              <label for="cardName">Nama di kartu</label>
               <input id="cardName" name="cardName" autocomplete="cc-name" placeholder="LUSIA AULIA">
               <small class="error"></small>
             </div>
             <div class="field">
-              <label for="cardNumber">Card number <span class="card-brand" id="cardBrand"></span></label>
+              <label for="cardNumber">Nomor kartu <span class="card-brand" id="cardBrand"></span></label>
               <input id="cardNumber" name="cardNumber" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="23">
               <small class="error"></small>
             </div>
             <div class="field-row">
               <div class="field">
-                <label for="cardExpiry">Expiry</label>
-                <input id="cardExpiry" name="cardExpiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5">
+                <label for="cardExpiry">Berlaku sampai</label>
+                <input id="cardExpiry" name="cardExpiry" inputmode="numeric" autocomplete="cc-exp" placeholder="BB/TT" maxlength="5">
                 <small class="error"></small>
               </div>
               <div class="field">
@@ -168,46 +170,46 @@
                 <small class="error"></small>
               </div>
             </div>
-            <small class="hint">Test card: 4242 4242 4242 4242, any future date, any 3 digits.</small>
+            <small class="hint">Kartu uji: 4242 4242 4242 4242, tanggal apa saja di masa depan, CVC 3 digit bebas.</small>
           </div>
 
           <label class="check">
             <input type="checkbox" id="agree">
-            <span>I agree to the Terms of Service and understand the subscription renews automatically.</span>
+            <span>Saya setuju dengan <a href="legal.html" target="_blank">Syarat dan Kebijakan Privasi</a>. Paket tidak diperpanjang otomatis.</span>
           </label>
           <small class="error" id="agreeError"></small>
 
           <div class="step-buttons">
-            <button type="button" class="secondary-button" id="backToDetails">← Back</button>
-            <button type="submit" class="primary-button" id="payButton">Pay Rp0</button>
+            <button type="button" class="secondary-button" id="backToDetails">← Kembali</button>
+            <button type="submit" class="primary-button" id="payButton">Bayar Rp0</button>
           </div>
         </fieldset>
       </form>
 
       <!-- RIGHT: ORDER SUMMARY -->
       <aside class="checkout-card summary-card" id="summaryCard">
-        <h3>Order Summary</h3>
+        <h3>Ringkasan Pesanan</h3>
 
-        <div class="plan-picker" role="radiogroup" aria-label="Plan">
+        <div class="plan-picker" role="radiogroup" aria-label="Paket">
           <label><input type="radio" name="plan" value="pro"><span>Pro</span></label>
-          <label><input type="radio" name="plan" value="team"><span>Team</span></label>
+          <label><input type="radio" name="plan" value="team"><span>Tim</span></label>
         </div>
 
-        <div class="billing-toggle small" role="group" aria-label="Billing period">
-          <button type="button" class="billing-option" data-billing="monthly">Monthly</button>
-          <button type="button" class="billing-option" data-billing="yearly">Yearly <em>-20%</em></button>
+        <div class="billing-toggle small" role="group" aria-label="Periode tagihan">
+          <button type="button" class="billing-option" data-billing="monthly">Bulanan</button>
+          <button type="button" class="billing-option" data-billing="yearly">Tahunan <em>-20%</em></button>
         </div>
 
         <ul class="summary-features" id="summaryFeatures"></ul>
 
         <div class="promo">
-          <input id="promoInput" placeholder="Promo code" aria-label="Promo code">
-          <button type="button" class="secondary-button small" id="applyPromo">Apply</button>
+          <input id="promoInput" placeholder="Kode promo" aria-label="Kode promo">
+          <button type="button" class="secondary-button small" id="applyPromo">Pakai</button>
         </div>
-        <small class="promo-msg" id="promoMsg">Try HEMAT20, DEDUPE10, or WELCOME25K</small>
+        <small class="promo-msg" id="promoMsg">Coba HEMAT20, DEDUPE10, atau WELCOME25K</small>
 
         <dl class="summary-lines">
-          <div><dt id="lineLabel">Pro · Monthly</dt><dd id="lineSubtotal">Rp0</dd></div>
+          <div><dt id="lineLabel">Pro · Bulanan</dt><dd id="lineSubtotal">Rp0</dd></div>
           <div class="discount" id="discountLine" hidden><dt id="discountLabel">Promo</dt><dd id="lineDiscount">-Rp0</dd></div>
           <div><dt>PPN 11%</dt><dd id="lineTax">Rp0</dd></div>
           <div class="total"><dt>Total</dt><dd id="lineTotal">Rp0</dd></div>
@@ -216,19 +218,6 @@
         <small class="renew" id="renewNote"></small>
       </aside>
 
-      <!-- STEP 3: SUCCESS -->
-      <section class="checkout-card success-card" id="successCard" hidden>
-        <div class="success-icon">✓</div>
-        <h2>Payment Successful!</h2>
-        <p>Your <strong id="successPlan">Pro</strong> plan is now active. A receipt has been prepared for <strong id="successEmail">-</strong>.</p>
-
-        <div class="receipt" id="receipt"></div>
-
-        <div class="step-buttons center">
-          <button type="button" class="secondary-button" id="printReceipt">🖨 Print / Save PDF</button>
-          <a href="index.html?upgraded=pro#scanner" class="primary-button" id="goScan">Start Scanning →</a>
-        </div>
-      </section>
     </div>
   </main>
 
@@ -236,8 +225,8 @@
   <div class="overlay" id="processing" hidden>
     <div class="overlay-box">
       <div class="spinner"></div>
-      <strong id="processingText">Processing payment...</strong>
-      <small>Please don't close this page.</small>
+      <strong id="processingText">Memproses pembayaran...</strong>
+      <small>Jangan tutup halaman ini.</small>
     </div>
   </div>
 

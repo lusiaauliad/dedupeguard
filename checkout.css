@@ -521,3 +521,6 @@
   .checkout-page { background: white; }
   .checkout-card { box-shadow: none; border: none; }
 }
+
+.success-icon.warn { background: #fff3d9; color: #a66a0e; }
+.stepper li.done.active { color: var(--text); }

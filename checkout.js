@@ -46,7 +46,7 @@ function renderSummary() {
   $("#summaryFeatures").innerHTML = order.plan.features
     .map(feature => `<li>${escapeHTML(feature)}</li>`).join("");
 
-  $("#lineLabel").textContent = `${order.plan.name} · ${state.billing === "yearly" ? "Yearly" : "Monthly"}`;
+  $("#lineLabel").textContent = `${order.plan.name} · ${state.billing === "yearly" ? "Tahunan" : "Bulanan"}`;
   $("#lineSubtotal").textContent = formatRupiah(order.subtotal);
   $("#lineTax").textContent = formatRupiah(order.tax);
   $("#lineTotal").textContent = formatRupiah(order.total);
@@ -58,15 +58,15 @@ function renderSummary() {
   }
 
   $("#savingNote").textContent = order.yearlySaving
-    ? `You save ${formatRupiah(order.yearlySaving)} compared to monthly billing.`
+    ? `Kamu hemat ${formatRupiah(order.yearlySaving)} dibanding bayar bulanan.`
     : "";
 
   const renew = new Date();
   if (state.billing === "yearly") renew.setFullYear(renew.getFullYear() + 1);
   else renew.setMonth(renew.getMonth() + 1);
-  $("#renewNote").textContent = `Renews on ${renew.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}. Cancel anytime.`;
+  $("#renewNote").textContent = `Aktif sampai ${renew.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}. Tidak diperpanjang otomatis.`;
 
-  $("#payButton").textContent = `Pay ${formatRupiah(order.total)}`;
+  $("#payButton").textContent = `Bayar ${formatRupiah(order.total)}`;
   $("#qrisAmount").textContent = formatRupiah(order.total);
 
   history.replaceState(null, "", `?plan=${state.plan}&billing=${state.billing}`);
@@ -102,15 +102,15 @@ function applyPromo() {
 
   if (!code) {
     state.promoCode = "";
-    msg.textContent = "Promo removed.";
+    msg.textContent = "Promo dihapus.";
     msg.className = "promo-msg";
   } else if (PROMO_CODES[code]) {
     state.promoCode = code;
-    msg.textContent = `✓ ${code} applied: ${PROMO_CODES[code].label}`;
+    msg.textContent = `✓ ${code} dipakai: ${PROMO_CODES[code].label}`;
     msg.className = "promo-msg ok";
   } else {
     state.promoCode = "";
-    msg.textContent = "Invalid promo code.";
+    msg.textContent = "Kode promo tidak valid.";
     msg.className = "promo-msg bad";
   }
   renderSummary();
@@ -143,15 +143,15 @@ function setError(input, message) {
 }
 
 const validators = {
-  fullName: value => value.trim().length >= 3 ? "" : "Please enter your full name.",
-  email: value => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim()) ? "" : "Please enter a valid email address.",
-  phone: value => /^(\+62|62|0)8\d{7,12}$/.test(value.replace(/[\s-]/g, "")) ? "" : "Use an Indonesian number, e.g. 081234567890.",
-  city: value => value.trim().length >= 2 ? "" : "Please enter your city.",
-  walletPhone: value => /^(\+62|62|0)8\d{7,12}$/.test(value.replace(/[\s-]/g, "")) ? "" : "Enter the phone number linked to your e-wallet.",
-  cardName: value => value.trim().length >= 3 ? "" : "Enter the name printed on the card.",
-  cardNumber: value => luhnValid(value) ? "" : "Card number is not valid.",
+  fullName: value => value.trim().length >= 3 ? "" : "Masukkan nama lengkap kamu.",
+  email: value => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim()) ? "" : "Masukkan alamat email yang valid.",
+  phone: value => /^(\+62|62|0)8\d{7,12}$/.test(value.replace(/[\s-]/g, "")) ? "" : "Gunakan nomor Indonesia, contoh 081234567890.",
+  city: value => value.trim().length >= 2 ? "" : "Masukkan kota kamu.",
+  walletPhone: value => /^(\+62|62|0)8\d{7,12}$/.test(value.replace(/[\s-]/g, "")) ? "" : "Masukkan nomor HP yang terhubung ke e-wallet.",
+  cardName: value => value.trim().length >= 3 ? "" : "Masukkan nama yang tertera di kartu.",
+  cardNumber: value => luhnValid(value) ? "" : "Nomor kartu tidak valid.",
   cardExpiry: value => expiryError(value),
-  cardCvc: value => /^\d{3,4}$/.test(value) ? "" : "CVC must be 3–4 digits."
+  cardCvc: value => /^\d{3,4}$/.test(value) ? "" : "CVC harus 3–4 digit."
 };
 
 function validateFields(ids) {
@@ -194,13 +194,13 @@ function luhnValid(value) {
 
 function expiryError(value) {
   const match = /^(\d{2})\/(\d{2})$/.exec(value);
-  if (!match) return "Use MM/YY format.";
+  if (!match) return "Gunakan format BB/TT.";
   const month = Number(match[1]);
   const year = 2000 + Number(match[2]);
-  if (month < 1 || month > 12) return "Month must be 01–12.";
+  if (month < 1 || month > 12) return "Bulan harus 01–12.";
   const now = new Date();
   const endOfMonth = new Date(year, month, 0, 23, 59, 59);
-  if (endOfMonth < now) return "This card has expired.";
+  if (endOfMonth < now) return "Kartu ini sudah kedaluwarsa.";
   return "";
 }
 
@@ -279,9 +279,9 @@ $("#bank").addEventListener("change", updateVa);
 $("#copyVa").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText($("#vaNumber").textContent.replace(/\s/g, ""));
-    showToast("Virtual account number copied.", "success");
+    showToast("Nomor virtual account disalin.", "success");
   } catch (error) {
-    showToast("Copy failed. Please copy manually.", "warning");
+    showToast("Gagal menyalin. Salin secara manual.", "warning");
   }
 });
 
@@ -350,12 +350,12 @@ $("#checkoutForm").addEventListener("submit", async event => {
   if (!validateFields(methodFields[state.method])) return;
 
   if (state.method === "qris" && qrisSeconds === 0) {
-    showToast("The QR code expired. Refresh the page to get a new one.", "warning");
+    showToast("Kode QR sudah kedaluwarsa. Muat ulang halaman untuk kode baru.", "warning");
     return;
   }
 
   if (!$("#agree").checked) {
-    $("#agreeError").textContent = "Please accept the terms to continue.";
+    $("#agreeError").textContent = "Setujui syarat dan ketentuan untuk melanjutkan.";
     $("#agree").focus();
     return;
   }
@@ -380,17 +380,17 @@ async function simulatePayment() {
   overlay.hidden = false;
 
   const messages = {
-    qris: ["Waiting for QRIS payment...", "Payment detected, verifying..."],
-    va: ["Checking bank transfer...", "Transfer received, verifying..."],
-    ewallet: ["Sending payment request to your e-wallet...", "Payment approved, verifying..."],
-    card: ["Contacting card issuer...", "Authorizing payment..."]
+    qris: ["Menunggu pembayaran QRIS...", "Pembayaran terdeteksi, memverifikasi..."],
+    va: ["Mengecek transfer bank...", "Transfer diterima, memverifikasi..."],
+    ewallet: ["Mengirim permintaan bayar ke e-wallet...", "Pembayaran disetujui, memverifikasi..."],
+    card: ["Menghubungi penerbit kartu...", "Mengotorisasi pembayaran..."]
   };
 
   for (const message of messages[state.method]) {
     text.textContent = message;
     await wait(1100);
   }
-  text.textContent = "Activating your plan...";
+  text.textContent = "Mengaktifkan paket kamu...";
   await wait(700);
 
   // Demo rule: card numbers ending in 0002 are declined (to test the failure flow)
@@ -398,8 +398,8 @@ async function simulatePayment() {
   if (state.method === "card" && digits.endsWith("0002")) {
     overlay.hidden = true;
     payButton.disabled = false;
-    setError($("#cardNumber"), "Your card was declined. Try another card or payment method.");
-    showToast("Payment declined.", "warning");
+    setError($("#cardNumber"), "Kartu ditolak. Coba kartu atau metode pembayaran lain.");
+    showToast("Pembayaran ditolak.", "warning");
     return;
   }
 
@@ -433,7 +433,8 @@ async function simulatePayment() {
     discount: order.discount,
     tax: order.tax,
     total: order.total,
-    status: "paid"
+    status: "paid",
+    expiresAt: expires.toISOString()
   };
 
   const orders = safeStorageGet(ORDERS_KEY, []);
@@ -449,41 +450,8 @@ async function simulatePayment() {
     expiresAt: expires.toISOString()
   });
 
-  overlay.hidden = true;
-  showSuccess(record, expires);
+  window.location.href = `payment-success.html?order=${encodeURIComponent(orderId)}`;
 }
-
-function showSuccess(record, expires) {
-  goToStep(3);
-  $$(".stepper li").forEach(li => li.classList.add("done"));
-  $("#checkoutForm").hidden = true;
-  $("#summaryCard").hidden = true;
-  $("#successCard").hidden = false;
-  $("#checkoutGrid").classList.add("single");
-
-  $("#successPlan").textContent = PLANS[record.plan].name;
-  $("#successEmail").textContent = record.email;
-  $("#goScan").href = `index.html?upgraded=${record.plan}#scanner`;
-
-  const row = (label, value) => `<div><span>${label}</span><strong>${escapeHTML(value)}</strong></div>`;
-  $("#receipt").innerHTML = `
-    <h4>Receipt</h4>
-    ${row("Order ID", record.orderId)}
-    ${row("Date", new Date(record.date).toLocaleString("id-ID"))}
-    ${row("Customer", record.name)}
-    ${row("Email", record.email)}
-    ${row("Plan", `${PLANS[record.plan].name} (${record.billing})`)}
-    ${row("Payment", record.methodLabel)}
-    ${row("Subtotal", formatRupiah(record.subtotal))}
-    ${record.discount ? row(`Discount (${record.promoCode})`, "-" + formatRupiah(record.discount)) : ""}
-    ${row("PPN 11%", formatRupiah(record.tax))}
-    <div class="receipt-total"><span>Total paid</span><strong>${formatRupiah(record.total)}</strong></div>
-    ${row("Active until", expires.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }))}
-    <p class="receipt-note">Demo receipt — no real payment was charged.</p>
-  `;
-}
-
-$("#printReceipt").addEventListener("click", () => window.print());
 
 // ---------- INIT ----------
 

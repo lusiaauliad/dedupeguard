@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Pembayaran Berhasil | DedupeGuard</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="checkout.css">
+</head>
+<body class="checkout-page">
+
+  <header class="navbar">
+    <a href="index.html" class="logo">
+      <span class="logo-icon">D</span>
+      DedupeGuard
+    </a>
+    <a href="index.html#scanner" class="nav-button">Ke Pemindai →</a>
+  </header>
+
+  <div class="demo-banner">
+    Mode demo: tidak ada uang yang ditarik. Struk ini hanya untuk simulasi.
+  </div>
+
+  <main class="checkout-wrap">
+    <ol class="stepper">
+      <li class="done"><span>1</span> Data Diri</li>
+      <li class="done"><span>2</span> Pembayaran</li>
+      <li class="done active"><span>3</span> Konfirmasi</li>
+    </ol>
+
+    <div class="checkout-grid single">
+      <section class="checkout-card success-card" id="successCard">
+        <div class="success-icon">✓</div>
+        <h2>Pembayaran Berhasil!</h2>
+        <p>Paket <strong id="successPlan">Pro</strong> kamu sudah aktif. Struk dikirim ke <strong id="successEmail">-</strong>.</p>
+
+        <div class="receipt" id="receipt"></div>
+
+        <div class="step-buttons center">
+          <button type="button" class="secondary-button" id="printReceipt">🖨 Cetak / Simpan PDF</button>
+          <a href="index.html#scanner" class="primary-button" id="goScan">Mulai Memindai →</a>
+        </div>
+      </section>
+
+      <section class="checkout-card success-card" id="notFoundCard" hidden>
+        <div class="success-icon warn">!</div>
+        <h2>Pesanan tidak ditemukan</h2>
+        <p>Data pesanan ini tidak ada di browser ini. Mungkin kamu membukanya dari perangkat lain atau data browser sudah dihapus.</p>
+        <div class="step-buttons center">
+          <a href="index.html#pricing" class="primary-button">Lihat Paket</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="plans.js"></script>
+  <script src="payment-success.js"></script>
+</body>
+</html>

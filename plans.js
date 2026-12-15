@@ -4,11 +4,11 @@
 const PLANS = {
   free: {
     id: "free",
-    name: "Free",
+    name: "Gratis",
     monthly: 0,
     yearly: 0,
     fileLimit: 25,
-    features: ["Up to 25 files per scan", "SHA-256 detection", "Local history"]
+    features: ["Hingga 25 file per pemindaian", "Deteksi SHA-256", "Riwayat lokal"]
   },
   pro: {
     id: "pro",
@@ -16,22 +16,22 @@ const PLANS = {
     monthly: 49000,
     yearly: 470000,
     fileLimit: Infinity,
-    features: ["Unlimited files per scan", "Folder scanning", "Export CSV reports", "AI with scan context"]
+    features: ["File tanpa batas per pemindaian", "Pindai satu folder sekaligus", "Ekspor laporan CSV", "Asisten AI dengan konteks hasil scan"]
   },
   team: {
     id: "team",
-    name: "Team",
+    name: "Tim",
     monthly: 149000,
     yearly: 1430000,
     fileLimit: Infinity,
-    features: ["Everything in Pro", "Up to 5 members", "Business invoice"]
+    features: ["Semua fitur Pro", "Hingga 5 anggota tim", "Faktur untuk bisnis"]
   }
 };
 
 const PROMO_CODES = {
-  HEMAT20: { type: "percent", value: 20, label: "20% off" },
-  DEDUPE10: { type: "percent", value: 10, label: "10% off" },
-  WELCOME25K: { type: "fixed", value: 25000, label: "Rp25.000 off" }
+  HEMAT20: { type: "percent", value: 20, label: "diskon 20%" },
+  DEDUPE10: { type: "percent", value: 10, label: "diskon 10%" },
+  WELCOME25K: { type: "fixed", value: 25000, label: "potongan Rp25.000" }
 };
 
 const TAX_RATE = 0.11; // PPN 11%
@@ -98,7 +98,7 @@ function calculateOrder(planId, billing, promoCode) {
   const yearlySaving = billing === "yearly" ? fullYearPrice - plan.yearly : 0;
 
   let discount = 0;
-  const promo = promoCode ? PROMO_CODES[promoCode.toUpperCase()] : null;
+  const promo = (promoCode && PROMO_CODES[promoCode.toUpperCase()]) || null;
   if (promo) {
     discount = promo.type === "percent"
       ? Math.round(subtotal * promo.value / 100)
@@ -129,4 +129,9 @@ function fileCategory(file) {
     if (extensions.includes(ext)) return category;
   }
   return "Other";
+}
+
+// Allow Node.js tests (tests/*.test.cjs) to import these helpers
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { PLANS, PROMO_CODES, TAX_RATE, formatRupiah, calculateOrder, fileCategory };
 }

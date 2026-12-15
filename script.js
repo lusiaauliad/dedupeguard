@@ -65,6 +65,41 @@ function showToast(message, type = "info") {
   }, 3200);
 }
 
+
+// In-page confirmation dialog (works everywhere, including sandboxed previews)
+function confirmDialog(message, okLabel = "Ya, lanjutkan") {
+  return new Promise(resolve => {
+    const overlay = document.createElement("div");
+    overlay.className = "confirm-overlay";
+    overlay.innerHTML = `
+      <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirmText">
+        <p id="confirmText"></p>
+        <div class="confirm-actions">
+          <button type="button" class="secondary-button small" data-answer="no">Batal</button>
+          <button type="button" class="primary-button small" data-answer="yes"></button>
+        </div>
+      </div>`;
+    overlay.querySelector("#confirmText").textContent = message;
+    overlay.querySelector('[data-answer="yes"]').textContent = okLabel;
+
+    const close = answer => {
+      overlay.remove();
+      document.removeEventListener("keydown", onKey);
+      resolve(answer);
+    };
+    const onKey = event => { if (event.key === "Escape") close(false); };
+
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) close(false);
+      const button = event.target.closest("[data-answer]");
+      if (button) close(button.dataset.answer === "yes");
+    });
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(overlay);
+    overlay.querySelector('[data-answer="yes"]').focus();
+  });
+}
+
 // ---------- NAVIGATION ----------
 
 const menuToggle = document.getElementById("menuToggle");
@@ -108,11 +143,11 @@ function addFiles(files) {
 
   if (overLimit > 0) {
     showToast(
-      `${plan.name} plan allows ${plan.fileLimit} files per scan. ${overLimit} file(s) were not added. Upgrade to Pro for unlimited scans.`,
+      `Paket ${plan.name} maksimal ${plan.fileLimit} file per pemindaian. ${overLimit} file tidak ditambahkan. Upgrade ke Pro untuk pemindaian tanpa batas.`,
       "warning"
     );
   } else if (skipped > 0) {
-    showToast(`${skipped} file(s) were already in the list and were skipped.`);
+    showToast(`${skipped} file sudah ada di daftar dan dilewati.`);
   }
 
   resetResults();
@@ -130,19 +165,19 @@ function renderSelection() {
 
   const totalSize = selectedFiles.reduce((sum, file) => sum + file.size, 0);
   selectedSummary.textContent =
-    `${selectedFiles.length} file(s) selected · ${formatSize(totalSize)}`;
+    `${selectedFiles.length} file dipilih · ${formatSize(totalSize)}`;
 
   const preview = selectedFiles.slice(0, 50);
   selectedList.innerHTML = preview.map((file, index) => `
     <span class="file-chip" title="${escapeHTML(displayName(file))}">
       ${escapeHTML(file.name)}
-      <button aria-label="Remove ${escapeHTML(file.name)}" data-index="${index}">×</button>
+      <button aria-label="Hapus ${escapeHTML(file.name)}" data-index="${index}">×</button>
     </span>
   `).join("") + (selectedFiles.length > preview.length
-    ? `<span class="file-chip more">+${selectedFiles.length - preview.length} more</span>`
+    ? `<span class="file-chip more">+${selectedFiles.length - preview.length} lainnya</span>`
     : "");
 
-  scanStatus.textContent = `${selectedFiles.length} file(s) ready to scan.`;
+  scanStatus.textContent = `${selectedFiles.length} file siap dipindai.`;
 }
 
 selectedList.addEventListener("click", event => {
@@ -164,8 +199,8 @@ function resetResults() {
   scanResults = [];
   resultsTools.hidden = true;
   fileList.innerHTML = selectedFiles.length
-    ? `<p class="empty-state">${selectedFiles.length} file(s) selected. Click <strong>Scan Files</strong> to start.</p>`
-    : `<p class="empty-state">No files scanned yet.</p>`;
+    ? `<p class="empty-state">${selectedFiles.length} file dipilih. Klik <strong>Pindai File</strong> untuk mulai.</p>`
+    : `<p class="empty-state">Belum ada file yang dipindai.</p>`;
 }
 
 fileInput.addEventListener("change", event => {
@@ -181,7 +216,7 @@ folderInput.addEventListener("change", event => {
 document.querySelector('label[for="folderInput"]').addEventListener("click", event => {
   if (!isPaidPlan()) {
     event.preventDefault();
-    showToast("Folder scanning is a Pro feature. Upgrade to unlock it.", "warning");
+    showToast("Pindai folder adalah fitur Pro. Upgrade untuk membukanya.", "warning");
     document.getElementById("pricing").scrollIntoView({ behavior: "smooth" });
   }
 });
@@ -238,16 +273,16 @@ async function scanFiles() {
 
   if (!window.crypto || !crypto.subtle) {
     scanStatus.textContent =
-      "Your browser blocks secure hashing here. Open the page via Live Server (http://localhost) or HTTPS.";
+      "Browser memblokir hashing di sini. Buka halaman lewat Live Server (http://localhost) atau HTTPS.";
     return;
   }
 
   isScanning = true;
   scanButton.disabled = true;
-  scanButton.textContent = "Scanning...";
+  scanButton.textContent = "Memindai...";
   progressWrap.hidden = false;
   setProgress(0, selectedFiles.length);
-  fileList.innerHTML = `<p class="empty-state">Scanning files...</p>`;
+  fileList.innerHTML = `<p class="empty-state">Sedang memindai file...</p>`;
 
   try {
     // Step 1: group by size. Files with a unique size cannot be duplicates,
@@ -263,7 +298,7 @@ async function scanFiles() {
     for (let i = 0; i < selectedFiles.length; i++) {
       const file = selectedFiles[i];
       scanStatus.textContent =
-        `Checking file ${i + 1} of ${selectedFiles.length}: ${file.name}`;
+        `Memeriksa file ${i + 1} dari ${selectedFiles.length}: ${file.name}`;
 
       let hash = null;
       if (sizeCount.get(file.size) > 1) {
@@ -302,21 +337,21 @@ async function scanFiles() {
       await saveScanHistory(scanResults);
       await loadScanHistory();
     } catch (error) {
-      console.warn("History could not be saved:", error);
+      console.warn("Riwayat gagal disimpan:", error);
     }
 
     const duplicates = scanResults.filter(file => file.duplicate).length;
     scanStatus.textContent = duplicates
-      ? `Scan completed: ${duplicates} duplicate(s) found.`
-      : "Scan completed: no duplicates found.";
+      ? `Pemindaian selesai: ${duplicates} duplikat ditemukan.`
+      : "Pemindaian selesai: tidak ada duplikat.";
   } catch (error) {
     console.error(error);
     scanStatus.textContent =
-      "Unable to scan files. A file may be too large or unreadable. Please try again.";
+      "Gagal memindai file. Mungkin ada file yang terlalu besar atau tidak bisa dibaca. Coba lagi.";
   } finally {
     isScanning = false;
     scanButton.disabled = selectedFiles.length === 0;
-    scanButton.textContent = "Scan Files";
+    scanButton.textContent = "Pindai File";
     setTimeout(() => { progressWrap.hidden = true; }, 600);
   }
 }
@@ -341,8 +376,8 @@ function updateOverview() {
   savingPercentElement.textContent = percent + "%";
   savingBarElement.style.width = percent + "%";
   savingCaptionElement.textContent = scanResults.length
-    ? `${formatSize(savedSpace)} of ${formatSize(totalSize)} is duplicated and could be freed.`
-    : "Run a scan to see how much space duplicates are wasting.";
+    ? `${formatSize(savedSpace)} dari ${formatSize(totalSize)} adalah duplikat dan bisa dikosongkan.`
+    : "Pindai file untuk melihat berapa banyak ruang yang terbuang karena duplikat.";
 }
 
 function displayResults() {
@@ -358,22 +393,22 @@ function displayResults() {
   const groupCount = new Set(duplicateFiles.map(file => file.hash)).size;
 
   const recommendation = duplicateFiles.length
-    ? `We found ${duplicateFiles.length} duplicate file(s) in ${groupCount} group(s). Keep one copy from each group and remove the others to free ${formatSize(savedSpace)}. Review them before deleting.`
-    : "No duplicate files found. Your selected files are unique.";
+    ? `Ditemukan ${duplicateFiles.length} file duplikat dalam ${groupCount} kelompok. Simpan satu salinan dari tiap kelompok dan hapus sisanya untuk mengosongkan ${formatSize(savedSpace)}. Periksa dulu sebelum menghapus.`
+    : "Tidak ada file duplikat. Semua file yang kamu pilih unik.";
 
   fileList.innerHTML = `
     <div class="result-summary">
       <div>
         <strong>${scanResults.length}</strong>
-        <span>Total files</span>
+        <span>Total file</span>
       </div>
       <div>
         <strong>${duplicateFiles.length}</strong>
-        <span>Duplicates found</span>
+        <span>Duplikat ditemukan</span>
       </div>
       <div>
         <strong>${formatSize(savedSpace)}</strong>
-        <span>Potential space saved</span>
+        <span>Potensi ruang dihemat</span>
       </div>
     </div>
 
@@ -386,19 +421,19 @@ function displayResults() {
               <strong title="${escapeHTML(file.name)}">${escapeHTML(file.name)}</strong>
               <small>
                 ${formatSize(file.size)}
-                ${file.duplicate ? ` · copy of <em>${escapeHTML(file.original)}</em>` : ""}
+                ${file.duplicate ? ` · salinan dari <em>${escapeHTML(file.original)}</em>` : ""}
               </small>
             </div>
           </div>
           <span class="file-status ${file.duplicate ? "duplicate" : "original"}">
-            ${file.duplicate ? "Duplicate" : "Original"}
+            ${file.duplicate ? "Duplikat" : "Asli"}
           </span>
         </div>
-      `).join("") : `<p class="empty-state">No files in this filter.</p>`}
+      `).join("") : `<p class="empty-state">Tidak ada file di filter ini.</p>`}
     </div>
 
     <div class="recommendation">
-      <strong>✦ Smart Recommendation</strong>
+      <strong>✦ Rekomendasi Pintar</strong>
       <p>${recommendation}</p>
     </div>
   `;
@@ -421,21 +456,21 @@ function csvCell(value) {
 
 exportButton.addEventListener("click", () => {
   if (!isPaidPlan()) {
-    showToast("CSV export is a Pro feature. Upgrade to unlock it.", "warning");
+    showToast("Ekspor CSV adalah fitur Pro. Upgrade untuk membukanya.", "warning");
     document.getElementById("pricing").scrollIntoView({ behavior: "smooth" });
     return;
   }
   if (!scanResults.length) return;
 
-  const rows = [["File", "Size (bytes)", "Size", "Status", "Original", "SHA-256"]];
+  const rows = [["File", "Ukuran (byte)", "Ukuran", "Status", "File asli", "SHA-256"]];
   scanResults.forEach(file => {
     rows.push([
       file.name,
       file.size,
       formatSize(file.size),
-      file.duplicate ? "Duplicate" : "Original",
+      file.duplicate ? "Duplikat" : "Asli",
       file.original || "",
-      file.hash || "(unique size - not hashed)"
+      file.hash || "(ukuran unik - tidak di-hash)"
     ]);
   });
 
@@ -444,12 +479,12 @@ exportButton.addEventListener("click", () => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `dedupeguard-report-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `dedupeguard-laporan-${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(link);
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
-  showToast("Report downloaded.", "success");
+  showToast("Laporan berhasil diunduh.", "success");
 });
 
 // ---------- LOCAL SCAN HISTORY (INDEXEDDB) ----------
@@ -525,7 +560,7 @@ async function loadScanHistory() {
       if (!isPaidPlan()) history = history.slice(0, 5);
 
       if (history.length === 0) {
-        historyList.innerHTML = '<p class="empty-state">No scan history yet.</p>';
+        historyList.innerHTML = '<p class="empty-state">Belum ada riwayat pemindaian.</p>';
         db.close();
         return;
       }
@@ -533,34 +568,34 @@ async function loadScanHistory() {
       historyList.innerHTML = history.map(item => `
         <div class="history-row">
           <div>
-            <strong>File Scan #${item.id}</strong>
-            <small>${new Date(item.date).toLocaleString()}</small>
-            <small>${item.totalFiles} files checked</small>
+            <strong>Pemindaian #${item.id}</strong>
+            <small>${new Date(item.date).toLocaleString("id-ID")}</small>
+            <small>${item.totalFiles} file diperiksa</small>
           </div>
           <div class="history-right">
-            <strong class="${item.duplicates ? "text-danger" : "text-success"}">${item.duplicates} duplicates</strong>
-            <small>${formatSize(item.savedSpace)} potential savings</small>
+            <strong class="${item.duplicates ? "text-danger" : "text-success"}">${item.duplicates} duplikat</strong>
+            <small>${formatSize(item.savedSpace)} bisa dihemat</small>
           </div>
         </div>
       `).join("") + (limited
-        ? `<p class="history-limit">Free plan shows the last 5 scans. <a href="#pricing">Upgrade</a> to see all history.</p>`
+        ? `<p class="history-limit">Paket Gratis menampilkan 5 pemindaian terakhir. <a href="#pricing">Upgrade</a> untuk melihat semua riwayat.</p>`
         : "");
 
       db.close();
     };
 
     request.onerror = () => {
-      historyList.textContent = "Unable to load scan history.";
+      historyList.textContent = "Gagal memuat riwayat pemindaian.";
       db.close();
     };
   } catch (error) {
     console.error(error);
-    historyList.innerHTML = '<p class="empty-state">Database unavailable in this browser.</p>';
+    historyList.innerHTML = '<p class="empty-state">Database tidak tersedia di browser ini.</p>';
   }
 }
 
 document.getElementById("clearHistory").addEventListener("click", async () => {
-  if (!confirm("Are you sure you want to clear all scan history?")) return;
+  if (!(await confirmDialog("Yakin ingin menghapus semua riwayat pemindaian?", "Hapus riwayat"))) return;
 
   try {
     const db = await openDatabase();
@@ -569,10 +604,10 @@ document.getElementById("clearHistory").addEventListener("click", async () => {
     transaction.oncomplete = () => {
       db.close();
       loadScanHistory();
-      showToast("Scan history cleared.", "success");
+      showToast("Riwayat pemindaian dihapus.", "success");
     };
   } catch (error) {
-    showToast("Unable to clear history.", "warning");
+    showToast("Gagal menghapus riwayat.", "warning");
   }
 });
 
@@ -594,11 +629,11 @@ function renderPricing() {
       amount.textContent = "Rp0";
     } else if (billing === "yearly") {
       amount.textContent = formatRupiah(plan.yearly);
-      period.textContent = "/year";
-      if (note) note.textContent = `≈ ${formatRupiah(plan.yearly / 12)}/month · save ${formatRupiah(plan.monthly * 12 - plan.yearly)}`;
+      period.textContent = "/tahun";
+      if (note) note.textContent = `≈ ${formatRupiah(plan.yearly / 12)}/bulan · hemat ${formatRupiah(plan.monthly * 12 - plan.yearly)}`;
     } else {
       amount.textContent = formatRupiah(plan.monthly);
-      period.textContent = "/month";
+      period.textContent = "/bulan";
       if (note) note.textContent = "";
     }
 
@@ -606,16 +641,16 @@ function renderPricing() {
     card.classList.toggle("current", current.plan === id);
 
     if (current.plan === id) {
-      cta.textContent = "Current Plan";
+      cta.textContent = "Paket Saat Ini";
       cta.classList.add("disabled");
       cta.setAttribute("aria-disabled", "true");
       if (cta.tagName === "A") cta.removeAttribute("href");
     } else if (id === "free") {
-      cta.textContent = "Switch to Free";
+      cta.textContent = "Kembali ke Gratis";
       cta.classList.remove("disabled");
       cta.removeAttribute("aria-disabled");
     } else {
-      cta.textContent = id === "pro" ? "Upgrade to Pro" : "Choose Team";
+      cta.textContent = id === "pro" ? "Upgrade ke Pro" : "Pilih Tim";
       cta.classList.remove("disabled");
       cta.removeAttribute("aria-disabled");
       cta.setAttribute("href", `checkout.html?plan=${id}&billing=${billing}`);
@@ -626,8 +661,8 @@ function renderPricing() {
   if (current.plan !== "free") {
     box.hidden = false;
     box.innerHTML = `
-      <strong>Active subscription: ${PLANS[current.plan].name} (${current.billing})</strong>
-      <span>Order ${escapeHTML(current.orderId || "-")} · renews ${new Date(current.expiresAt).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</span>
+      <strong>Paket aktif: ${PLANS[current.plan].name} (${current.billing === "yearly" ? "tahunan" : "bulanan"})</strong>
+      <span>Order ${escapeHTML(current.orderId || "-")} · aktif sampai ${new Date(current.expiresAt).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}, tidak diperpanjang otomatis</span>
     `;
   } else {
     box.hidden = true;
@@ -639,8 +674,8 @@ function renderPricing() {
 
   const plan = getCurrentPlan();
   limitNote.textContent = plan.fileLimit === Infinity
-    ? `${plan.name} plan: unlimited files per scan. Files are processed locally in your browser.`
-    : `${plan.name} plan: up to ${plan.fileLimit} files per scan. Files are processed locally in your browser.`;
+    ? `Paket ${plan.name}: file tanpa batas per pemindaian. File diproses lokal di browser kamu.`
+    : `Paket ${plan.name}: hingga ${plan.fileLimit} file per pemindaian. File diproses lokal di browser kamu.`;
 
   document.body.classList.toggle("is-pro", current.plan !== "free");
 }
@@ -655,13 +690,13 @@ document.querySelectorAll(".billing-option").forEach(button => {
   });
 });
 
-document.querySelector('.plan-cta[data-plan="free"]').addEventListener("click", () => {
+document.querySelector('.plan-cta[data-plan="free"]').addEventListener("click", async () => {
   if (!isPaidPlan()) return;
-  if (!confirm("Switch back to the Free plan? Pro features will be locked.")) return;
+  if (!(await confirmDialog("Kembali ke paket Gratis? Fitur Pro akan terkunci.", "Ya, kembali ke Gratis"))) return;
   cancelSubscription();
   renderPricing();
   loadScanHistory();
-  showToast("You are now on the Free plan.");
+  showToast("Sekarang kamu memakai paket Gratis.");
 });
 
 // Welcome message after returning from checkout
@@ -669,7 +704,7 @@ document.querySelector('.plan-cta[data-plan="free"]').addEventListener("click", 
   const params = new URLSearchParams(location.search);
   if (params.get("upgraded")) {
     const plan = PLANS[params.get("upgraded")];
-    if (plan) showToast(`Welcome to ${plan.name}! Your features are now unlocked.`, "success");
+    if (plan) showToast(`Selamat datang di ${plan.name}! Semua fiturnya sudah terbuka.`, "success");
     history.replaceState(null, "", location.pathname + location.hash);
   }
 })();
@@ -700,12 +735,12 @@ async function checkOllama() {
 
   aiStatusDot.className = "dot " + (ollamaOnline ? "online" : "offline");
   aiStatusText.textContent = ollamaOnline
-    ? `Ollama connected (${OLLAMA_MODEL})`
-    : "Ollama offline — using built-in recommendations";
+    ? `Ollama terhubung (${OLLAMA_MODEL})`
+    : "Ollama offline, memakai rekomendasi bawaan";
 }
 
 function buildScanSummary() {
-  if (!scanResults.length) return "No scan has been performed yet.";
+  if (!scanResults.length) return "Belum ada pemindaian.";
   const { duplicateFiles, savedSpace } = getStats(scanResults);
   return [
     "Scan Results:",
@@ -725,57 +760,57 @@ function localRecommendation(question) {
   const { duplicateFiles, savedSpace } = getStats(scanResults);
 
   if (!scanResults.length) {
-    return "You haven't scanned any files yet. Select some files in the Scanner section and click Scan Files, then ask again for recommendations based on your results.";
+    return "Kamu belum memindai file. Pilih file di bagian Pemindai, klik Pindai File, lalu tanya lagi untuk mendapat rekomendasi berdasarkan hasilnya.";
   }
 
   if (/prevent|avoid|future|cegah/.test(q)) {
     return [
-      "Tips to prevent duplicate files:",
-      "• Use one main folder per project and avoid saving downloads in several places.",
-      "• Rename files instead of re-downloading or copying them.",
-      "• Turn off automatic 'Save a copy' options in chat and email apps.",
-      "• Run a DedupeGuard scan regularly, for example once a month."
+      "Tips mencegah file duplikat:",
+      "• Pakai satu folder utama per proyek dan jangan simpan unduhan di banyak tempat.",
+      "• Ganti nama file, jangan unduh ulang atau menyalinnya.",
+      "• Matikan opsi simpan otomatis di aplikasi chat dan email (misalnya auto-download WhatsApp).",
+      "• Pindai dengan DedupeGuard secara rutin, misalnya sebulan sekali."
     ].join("\n");
   }
 
   if (!duplicateFiles.length) {
-    return `Good news: all ${scanResults.length} scanned files are unique. No cleanup needed right now.`;
+    return `Kabar baik: semua ${scanResults.length} file yang dipindai unik. Belum perlu bersih-bersih.`;
   }
 
   const biggest = [...duplicateFiles].sort((a, b) => b.size - a.size).slice(0, 5);
   return [
-    `Summary: ${duplicateFiles.length} duplicate(s) out of ${scanResults.length} files. Removing them frees about ${formatSize(savedSpace)}.`,
+    `Ringkasan: ${duplicateFiles.length} duplikat dari ${scanResults.length} file. Menghapusnya mengosongkan sekitar ${formatSize(savedSpace)}.`,
     "",
-    "Start with the largest duplicates:",
-    ...biggest.map(file => `• ${file.name} (${formatSize(file.size)}) — same content as ${file.original}`),
+    "Mulai dari duplikat yang paling besar:",
+    ...biggest.map(file => `• ${file.name} (${formatSize(file.size)}), isinya sama dengan ${file.original}`),
     "",
-    "Before deleting: keep the copy in the most organized folder, back up important files, and double-check the names. DedupeGuard never deletes files for you."
+    "Sebelum menghapus: simpan salinan yang ada di folder paling rapi, cadangkan file penting, dan cek ulang namanya. DedupeGuard tidak pernah menghapus file untukmu."
   ].join("\n");
 }
 
 async function askAI(question) {
   if (!question) {
-    aiResponse.textContent = "Please enter your question first.";
+    aiResponse.textContent = "Tulis pertanyaanmu dulu.";
     return;
   }
 
   askAIButton.disabled = true;
-  askAIButton.textContent = "Thinking...";
-  aiResponse.textContent = "Analyzing your files...";
+  askAIButton.textContent = "Berpikir...";
+  aiResponse.textContent = "Menganalisis file kamu...";
 
   if (!ollamaOnline) await checkOllama();
 
   if (!ollamaOnline) {
     aiResponse.textContent = localRecommendation(question) +
-      "\n\n(Built-in recommendation. Start Ollama with `ollama run llama3.2:1b` for AI answers.)";
+      "\n\n(Rekomendasi bawaan. Jalankan `ollama run llama3.2:1b` untuk jawaban dari AI.)";
     askAIButton.disabled = false;
-    askAIButton.textContent = "Ask AI";
+    askAIButton.textContent = "Tanya AI";
     return;
   }
 
   const context = isPaidPlan()
     ? buildScanSummary()
-    : buildScanSummary().split("\n").slice(0, 6).join("\n") + "\n(Detailed file list available on Pro.)";
+    : buildScanSummary().split("\n").slice(0, 6).join("\n") + "\n(Daftar file lengkap tersedia di paket Pro.)";
 
   try {
     const response = await fetch(`${OLLAMA_URL}/api/generate`, {
@@ -786,7 +821,7 @@ async function askAI(question) {
         prompt: [
           "You are DedupeGuard AI Assistant.",
           "Analyze the user's file scan results.",
-          "Give short, practical recommendations for managing storage.",
+          "Give short, practical recommendations for managing storage. Answer in Bahasa Indonesia.",
           "Never claim that files have been deleted.",
           "",
           context,
@@ -799,15 +834,15 @@ async function askAI(question) {
 
     if (!response.ok) throw new Error("AI connection failed.");
     const data = await response.json();
-    aiResponse.textContent = data.response || "The AI returned an empty answer.";
+    aiResponse.textContent = data.response || "AI tidak memberikan jawaban.";
   } catch (error) {
     ollamaOnline = false;
     aiResponse.textContent = localRecommendation(question) +
-      "\n\n(Ollama could not be reached, so this is a built-in recommendation.)";
+      "\n\n(Ollama tidak bisa dihubungi, jadi ini rekomendasi bawaan.)";
     checkOllama();
   } finally {
     askAIButton.disabled = false;
-    askAIButton.textContent = "Ask AI";
+    askAIButton.textContent = "Tanya AI";
   }
 }
 
