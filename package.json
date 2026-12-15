@@ -5,7 +5,6 @@
   "description": "Deteksi file duplikat di browser dengan SHA-256",
   "scripts": {
     "dev": "npx --yes serve -l 5500 .",
-    "test": "node --check script.js && node --check checkout.js && node --check analytics.js && node --check payment-success.js && node --test tests/plans.test.cjs && node tests/validate-dom.cjs"
-  },
-  "license": "MIT"
+    "test": "node --check script.js && node --check checkout.js && node --check analytics.js && node --check payment-success.js && node --check admin.js && node --check admin-auth.js && node --test tests/plans.test.cjs tests/admin-auth.test.cjs && node tests/validate-dom.cjs"
+  }
 }

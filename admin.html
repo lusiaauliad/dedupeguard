@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Login Admin | DedupeGuard</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-login-page">
+
+  <main class="auth-wrap">
+    <section class="auth-card">
+      <a href="index.html" class="logo auth-logo">
+        <span class="logo-icon">D</span>
+        DedupeGuard
+      </a>
+      <span class="auth-badge">Khusus Admin</span>
+
+      <h1>Masuk ke Dashboard</h1>
+      <p class="auth-sub">Masuk dengan akun admin untuk membuka dashboard analytics.</p>
+
+      <div class="auth-checking" id="authChecking">Memeriksa sesi...</div>
+
+      <form id="loginForm" class="auth-form" novalidate hidden>
+        <div class="field">
+          <label for="adminUsername">Username</label>
+          <input type="text" id="adminUsername" class="auth-input" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Username admin" required>
+        </div>
+
+        <div class="field">
+          <label for="adminPassword">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="adminPassword" autocomplete="current-password" placeholder="••••••••" required>
+            <button type="button" class="text-button" id="togglePassword" aria-label="Tampilkan password">Lihat</button>
+          </div>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="rememberMe">
+          <span>Ingat saya di perangkat ini (8 jam)</span>
+        </label>
+
+        <p class="auth-error" id="loginError" role="alert" hidden></p>
+
+        <button type="submit" class="primary-button full" id="loginButton">Masuk</button>
+      </form>
+
+      <a href="index.html" class="auth-back">← Kembali ke website</a>
+    </section>
+  </main>
+
+  <script src="admin-auth.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

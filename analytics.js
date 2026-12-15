@@ -676,6 +676,19 @@ window.addEventListener("storage", event => {
 });
 window.addEventListener("focus", loadData);
 
-const initialView = location.hash.slice(1);
-setView(VIEW_TITLES[initialView] ? initialView : "overview");
-loadData();
+$("#logoutButton").addEventListener("click", adminLogout);
+
+// Only admins may open this page: verify the session first
+(async () => {
+  const hadSession = Boolean(getAdminToken());
+  if (!(await isAdminLoggedIn())) {
+    location.replace(hadSession ? "admin.html?expired=1" : "admin.html");
+    return;
+  }
+  document.body.classList.remove("auth-pending");
+  $("#authGate").hidden = true;
+
+  const initialView = location.hash.slice(1);
+  setView(VIEW_TITLES[initialView] ? initialView : "overview");
+  loadData();
+})();

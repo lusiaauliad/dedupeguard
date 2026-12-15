@@ -8,10 +8,11 @@ const pairs = [
   ["index.html", ["script.js"]],
   ["checkout.html", ["checkout.js"]],
   ["payment-success.html", ["payment-success.js"]],
-  ["analytics.html", ["analytics.js"]]
+  ["analytics.html", ["analytics.js"]],
+  ["admin.html", ["admin.js"]]
 ];
 
-const required = ["index.html", "checkout.html", "payment-success.html", "legal.html", "analytics.html", "plans.js", "vercel.json"];
+const required = ["index.html", "checkout.html", "payment-success.html", "legal.html", "analytics.html", "admin.html", "plans.js", "admin-auth.js", "api/admin-login.js", "api/admin-verify.js", "vercel.json"];
 let failed = false;
 
 for (const file of required) {

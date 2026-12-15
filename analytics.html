@@ -9,7 +9,9 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="analytics.css">
 </head>
-<body class="analytics-page">
+<body class="analytics-page auth-pending">
+
+  <div class="auth-gate" id="authGate">Memeriksa akses admin...</div>
 
   <aside class="sidebar" id="sidebar">
     <a href="index.html" class="logo">
@@ -26,6 +28,7 @@
     </nav>
 
     <div class="sidebar-footer">
+      <button type="button" class="sidebar-link logout-button" id="logoutButton">⎋ Keluar</button>
       <a href="index.html" class="sidebar-link">← Kembali ke website</a>
     </div>
   </aside>
@@ -185,6 +188,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="plans.js"></script>
+  <script src="admin-auth.js"></script>
   <script src="analytics.js"></script>
 </body>
 </html>

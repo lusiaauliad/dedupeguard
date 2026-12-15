@@ -2,10 +2,9 @@
 
 > Web app local-first untuk mendeteksi file yang tersimpan lebih dari satu kali. Isi file dicocokkan dengan hash **SHA-256** langsung di browser, tanpa unggah isi file ke server.
 
-- **Status:** Live di Vercel dan dapat diakses publik
-- **URL produksi:** https://dedupeguard.vercel.app
+- **Status:** Prototipe, siap di-deploy ke Vercel
+- **URL produksi:** _(isi dengan URL dari dashboard Vercel)_
 - **Paket Pro:** Rp49.000 per bulan, **tanpa perpanjangan otomatis**
-- **Lisensi:** MIT
 
 DedupeGuard dibuat sebagai jawaban atas masalah cloud yang dirangkum di README utama Kelompok 5 AI. Pengguna sering mengunggah file yang sama berkali-kali sampai cloud penuh, penyimpanan HP tetap penuh walaupun sudah memakai cloud, tidak tahu file mana yang paling banyak memakan kapasitas, dan akhirnya terpaksa membeli kapasitas cloud yang makin mahal.
 
@@ -17,7 +16,8 @@ DedupeGuard dibuat sebagai jawaban atas masalah cloud yang dirangkum di README u
 | `/checkout` | Checkout 3 langkah: data diri, pembayaran, konfirmasi |
 | `/payment-success` | Struk dan konfirmasi pembayaran |
 | `/legal` | Syarat penggunaan dan kebijakan privasi |
-| `/analytics` | Dashboard analytics untuk pengelola, tidak ditautkan di navbar publik |
+| `/admin` | Halaman login admin, tidak ditautkan di navbar publik |
+| `/analytics` | Dashboard analytics, hanya bisa dibuka setelah login admin |
 
 Dengan `cleanUrls` di `vercel.json`, rute bisa dibuka tanpa `.html` (misalnya `/checkout`).
 
@@ -41,7 +41,7 @@ Dengan `cleanUrls` di `vercel.json`, rute bisa dibuka tanpa `.html` (misalnya `/
 - **Ekspor CSV (Pro):** laporan lengkap berisi nama file, ukuran, status, file asli, dan hash.
 - **Asisten AI:** terhubung ke Ollama lokal (`llama3.2:1b`) dengan indikator online/offline. Kalau Ollama tidak berjalan, otomatis memakai rekomendasi bawaan.
 - **Checkout mode demo:** QRIS, Virtual Account (BCA, BNI, BRI, Mandiri, Permata), E-Wallet (GoPay, OVO, DANA, ShopeePay), dan kartu kredit/debit. Kode promo, PPN 11%, validasi form, dan struk yang bisa dicetak atau disimpan sebagai PDF.
-- **Dashboard analytics** (mengikuti gaya dashboard admin Miss Matcha): KPI, grafik Harian/Mingguan/Bulanan, analitik pemindaian, penjualan, daftar pesanan, dan ekspor CSV. Tombol **Muat data demo** mengisi contoh data untuk presentasi.
+- **Dashboard analytics dengan login admin** (mengikuti gaya dashboard admin Miss Matcha): KPI, grafik Harian/Mingguan/Bulanan, analitik pemindaian, penjualan, daftar pesanan, dan ekspor CSV. Tombol **Muat data demo** mengisi contoh data untuk presentasi.
 - **Responsif dan PWA:** tampilan HP dengan menu ☰, serta manifest supaya bisa dipasang di layar utama.
 
 ## Paket harga
@@ -70,6 +70,29 @@ Setiap push ke GitHub otomatis ter-deploy oleh Vercel. Pengaturan proyek di Verc
 | Root Directory | `./` | `dedupeguard` |
 | Build Command | kosongkan | kosongkan |
 | Output Directory | kosongkan | kosongkan |
+
+## Login admin
+
+Dashboard analytics dilindungi login. Buka `/admin`, masukkan akun admin, lalu dashboard terbuka selama 8 jam (atau sampai klik **Keluar**).
+
+| | Akun bawaan |
+| --- | --- |
+| Username | `dedupeadmin` |
+| Password | `dedupeadmin` |
+
+Password tidak ditulis polos di kode. Yang disimpan hanya hash SHA-256-nya, dan pengecekan dilakukan oleh fungsi server `/api/admin-login`. Setelah login, browser menerima token bertanda tangan yang dicek ulang oleh `/api/admin-verify` setiap kali dashboard dibuka.
+
+**Mengganti akun (disarankan sebelum dipakai sungguhan).** Repository ini publik dan password bawaannya sederhana, jadi untuk keamanan yang sebenarnya, atur akun sendiri di Vercel: **Project → Settings → Environment Variables → Add**, lalu **Deployments → ⋯ → Redeploy**.
+
+| Variabel | Fungsi |
+| --- | --- |
+| `ADMIN_USERNAME` | Username admin baru (menggantikan `dedupeadmin`) |
+| `ADMIN_PASSWORD` | Password admin baru (menggantikan password bawaan) |
+| `ADMIN_SECRET` | Kunci acak panjang untuk menandatangani token login |
+
+Saat dijalankan lokal (Live Server atau `python -m http.server`), fungsi `/api` tidak berjalan, jadi akun bawaan dicek langsung di browser. Mode ini hanya aktif di `localhost`.
+
+> Catatan: data analytics tersimpan di browser masing-masing (IndexedDB dan localStorage), jadi login ini melindungi akses ke halaman dashboard, bukan memindahkan data ke server.
 
 ## Pengembangan lokal (VS Code)
 
@@ -117,6 +140,7 @@ Atau jalankan satu per satu:
 ```bash
 node --check script.js
 node --test tests/plans.test.cjs     # harga, promo, PPN, kategori file
+node --test tests/admin-auth.test.cjs  # login admin, token, dan sesi kedaluwarsa
 node tests/validate-dom.cjs          # ID di JS ada di HTML, link antarhalaman tidak rusak
 ```
 
@@ -128,21 +152,30 @@ dedupeguard/
 ├── checkout.html           # Checkout 3 langkah
 ├── payment-success.html    # Struk dan konfirmasi pembayaran
 ├── legal.html              # Syarat dan kebijakan privasi
-├── analytics.html          # Dashboard analytics, tidak ditautkan di navbar
+├── admin.html              # Login admin, tidak ditautkan di navbar
+├── analytics.html          # Dashboard analytics, wajib login admin
 ├── style.css               # Gaya utama, dipakai semua halaman
 ├── checkout.css            # Gaya checkout dan struk
 ├── analytics.css           # Gaya dashboard
+├── admin.css               # Gaya halaman login admin
 ├── plans.js                # Data paket, promo, PPN, dan status langganan (dipakai bersama)
 ├── script.js               # Pemindai, riwayat, harga, dan asisten AI
 ├── checkout.js             # Alur checkout sisi klien
 ├── payment-success.js      # Menampilkan struk dari data pesanan
 ├── analytics.js            # Grafik, KPI, data demo, dan ekspor CSV
+├── admin.js                # Logika form login admin
+├── admin-auth.js           # Login, cek sesi, dan logout admin (sisi browser)
 ├── favicon.svg             # Ikon situs
 ├── manifest.webmanifest    # Konfigurasi PWA
 ├── vercel.json             # cleanUrls dan rewrite /dedupeguard
 ├── package.json            # npm run dev dan npm test
+├── api/
+│   ├── admin-login.js      # POST /api/admin-login
+│   ├── admin-verify.js     # GET /api/admin-verify
+│   └── _lib/auth.js        # Token dan pengecekan password
 ├── tests/
 │   ├── plans.test.cjs
+│   ├── admin-auth.test.cjs
 │   └── validate-dom.cjs
 └── .vscode/                # Rekomendasi ekstensi, pengaturan, dan konfigurasi debug
 ```
@@ -154,6 +187,6 @@ dedupeguard/
 - Nomor kartu, CVC, dan masa berlaku tidak disimpan.
 - Menghapus data browser akan menghapus riwayat, pesanan, dan status paket.
 
-## Lisensi
+---
 
-MIT. Dibuat oleh Kelompok 5 AI.
+Dibuat oleh Kelompok 5 AI.

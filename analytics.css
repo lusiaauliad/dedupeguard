@@ -503,3 +503,28 @@
   .kpi-value { font-size: 19px; }
   .chart-val { display: none; }
 }
+
+/* ADMIN GATE */
+.auth-pending .sidebar,
+.auth-pending .console { visibility: hidden; }
+
+.auth-gate {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.analytics-page:not(.auth-pending) .auth-gate { display: none; }
+
+.logout-button {
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}

@@ -19,7 +19,7 @@
       "name": "Dashboard Analytics",
       "type": "chrome",
       "request": "launch",
-      "url": "http://127.0.0.1:5500/analytics.html",
+      "url": "http://127.0.0.1:5500/admin.html",
       "webRoot": "${workspaceFolder}"
     }
   ]
