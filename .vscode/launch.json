@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "DedupeGuard (Chrome + Live Server)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://127.0.0.1:5500/index.html",
+      "webRoot": "${workspaceFolder}"
+    },
+    {
+      "name": "Checkout page",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://127.0.0.1:5500/checkout.html?plan=pro&billing=monthly",
+      "webRoot": "${workspaceFolder}"
+    },
+    {
+      "name": "Analytics page",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://127.0.0.1:5500/analytics.html",
+      "webRoot": "${workspaceFolder}"
+    }
+  ]
+}

@@ -1,80 +1,116 @@
-DedupeGuard
+# DedupeGuard
 
-Smart Duplicate File Detection
+**Smart Duplicate File Detection**
 
-DedupeGuard merupakan aplikasi berbasis web yang dirancang untuk membantu pengguna menemukan file yang tersimpan lebih dari satu kali. Dengan membandingkan isi file menggunakan SHA-256, aplikasi ini dapat mengenali file yang identik dan memperkirakan kapasitas penyimpanan yang berpotensi dihemat.
+DedupeGuard adalah aplikasi web untuk menemukan file yang tersimpan lebih dari satu kali. Isi file dibandingkan menggunakan hash **SHA-256**, sehingga file yang identik tetap terdeteksi walaupun namanya berbeda. Semua proses berjalan langsung di browser, tanpa upload ke server.
 
-Apa yang Bisa Dilakukan?
+## Halaman
 
-* Pemeriksaan File — Memilih beberapa file sekaligus untuk dianalisis.
-* Drag and Drop — Memasukkan file secara langsung melalui area pemindaian.
-* Pencocokan Konten — Memeriksa kesamaan isi file menggunakan hash SHA-256, bukan hanya berdasarkan nama file.
-* Hasil Pemindaian — Membedakan file yang pertama ditemukan (Original) dengan file yang terdeteksi sama (Duplicate).
-* Perhitungan Ruang Penyimpanan — Menampilkan jumlah file duplikat dan estimasi ukuran penyimpanan yang bisa dihemat.
-* Riwayat Aktivitas — Menyimpan hasil pemeriksaan sebelumnya agar dapat dilihat kembali.
-* Bantuan AI — Menyediakan asisten berbasis Ollama untuk menjawab pertanyaan dan memberikan saran seputar pengelolaan file.
+| Halaman | Fungsi |
+| --- | --- |
+| `index.html` | Landing page, scanner file, riwayat scan, pricing, AI assistant, FAQ |
+| `checkout.html` | Alur checkout 3 langkah: Data diri → Pembayaran → Konfirmasi + struk |
+| `analytics.html` | Dashboard analytics: KPI, grafik Daily/Weekly/Monthly, scan analytics, sales & revenue, daftar order, export CSV |
 
-Menjalankan DedupeGuard di Komputer
+## Fitur
 
-Sebelum digunakan, buka folder proyek melalui Visual Studio Code.
+**Scanner**
+- Pilih file atau drag & drop, plus pilih satu folder sekaligus (Pro)
+- Daftar file terpilih bisa dihapus satu per satu atau dikosongkan sekaligus
+- Optimasi: hanya file dengan ukuran yang sama yang di-hash (lebih cepat)
+- Progress bar, filter hasil (All / Duplicates / Originals), info "copy of …"
+- Ringkasan: total file, jumlah duplikat, estimasi ruang yang bisa dihemat
+- Export laporan CSV (Pro)
 
-Cara menjalankannya:
+**Riwayat scan.** Disimpan di IndexedDB, termasuk rincian per tipe file (Images, Videos, Documents, dll).
 
-1. Buka index.html di VS Code.
-2. Klik kanan pada area kode.
-3. Pilih Open with Live Server.
-4. Halaman DedupeGuard akan terbuka di browser.
+**Pricing & checkout (mode demo)**
+- Paket Free / Pro / Team, tagihan bulanan atau tahunan (hemat 20%)
+- Kode promo: `HEMAT20`, `DEDUPE10`, `WELCOME25K`
+- Perhitungan PPN 11%
+- Metode bayar: QRIS, Virtual Account (BCA/BNI/BRI/Mandiri/Permata), E-Wallet, Kartu kredit/debit
+- Validasi form (email, nomor HP Indonesia, nomor kartu dengan algoritma Luhn, masa berlaku, CVC)
+- Kartu uji: `4242 4242 4242 4242` → berhasil, `4000 0000 0000 0002` → ditolak
+- Struk pembayaran yang bisa dicetak atau disimpan sebagai PDF
+- Setelah bayar, paket langsung aktif (badge "Pro" di navbar, limit file terbuka)
 
-Untuk mulai menggunakan aplikasi, masukkan file yang ingin diperiksa melalui tombol pemilihan file atau fitur drag and drop. Selanjutnya, tekan Scan Files dan tunggu sampai hasil pemeriksaan ditampilkan.
+> Checkout ini **demo**: tidak ada pembayaran sungguhan, dan nomor kartu tidak disimpan. Untuk pembayaran nyata perlu payment gateway (misalnya Midtrans/Xendit) dan backend.
 
-Hasilnya akan menunjukkan file Original, file Duplicate, serta estimasi kapasitas penyimpanan yang berpotensi dihemat.
+**Analytics** (terinspirasi dashboard admin Miss Matcha)
+- KPI: total revenue, jumlah order, rata-rata nilai order, total scan, duplikat, ruang yang bisa dihemat
+- Grafik per periode Daily / Weekly / Monthly
+- Scan analytics: aktivitas scan, donut chart ruang terbuang per tipe file, tabel per tipe file, log scan
+- Sales: gross/net revenue, PPN, diskon, estimasi MRR, revenue per paket, metode bayar, kode promo, kota
+- Orders: pencarian, filter paket, export CSV
+- Tombol **Load demo data** untuk presentasi (bisa dihapus lagi dengan **Remove demo data**)
 
-Mengaktifkan Asisten AI
+**AI Assistant**
+- Terhubung ke Ollama lokal (`llama3.2:1b`), dengan indikator status online/offline
+- Kalau Ollama tidak berjalan, otomatis memakai rekomendasi bawaan berdasarkan hasil scan
 
-DedupeGuard juga dilengkapi asisten AI yang dijalankan menggunakan Ollama secara lokal.
+## Menjalankan di VS Code
 
-Pastikan Ollama dan model Llama 3.2:1b sudah tersedia di komputer. Jalankan model melalui terminal:
+1. Buka folder `dedupeguard` di **Visual Studio Code** (File → Open Folder).
+2. VS Code akan menyarankan ekstensi yang direkomendasikan (Live Server, Prettier). Klik **Install All**.
+3. Klik kanan `index.html`, lalu pilih **Open with Live Server**. Website terbuka di `http://127.0.0.1:5500`.
+4. Opsional: tekan **F5** dan pilih salah satu konfigurasi (Website / Checkout / Analytics) untuk debugging di Chrome.
 
+Alternatif tanpa Live Server (butuh Node.js):
+
+```bash
+npm run dev
+```
+
+> Jangan buka `index.html` dengan double-click (`file://`). Hashing SHA-256 dan IndexedDB butuh `http://localhost` atau HTTPS.
+
+## Mengaktifkan AI (Ollama)
+
+```bash
 ollama run llama3.2:1b
+```
 
-Setelah itu, gunakan bagian DedupeGuard AI Assistant pada website. Ketik pertanyaan yang ingin diajukan dan tekan Ask AI untuk memperoleh jawaban.
+Kalau website dibuka dari domain lain (misalnya Vercel), izinkan origin tersebut:
 
-Publikasi Website melalui Vercel
+```bash
+# Windows (PowerShell)
+$env:OLLAMA_ORIGINS="*"; ollama serve
+# macOS / Linux
+OLLAMA_ORIGINS="*" ollama serve
+```
 
-Website DedupeGuard dapat dipublikasikan agar halaman aplikasinya bisa diakses melalui internet.
+## Deploy ke Vercel
 
-Tahapan publikasi:
+1. Push ke GitHub.
+2. Di Vercel: **Add New Project**, lalu pilih repository ini.
+3. Framework Preset: **Other**. Build command dikosongkan.
+4. Klik **Deploy**.
 
-1. Simpan pembaruan proyek ke repository GitHub.
-2. Masuk ke dashboard Vercel.
-3. Hubungkan repository DedupeGuard dengan Vercel.
-4. Gunakan pengaturan Framework Preset Other.
-5. Untuk website statis ini, tidak diperlukan perintah build khusus.
-6. Jalankan proses Deploy dan tunggu sampai selesai.
+Kalau proyek ada di subfolder (misalnya repo kelompok), atur **Root Directory** ke `dedupeguard`.
 
-Vercel akan memberikan alamat website yang dapat dibagikan kepada pengguna lain.
+## Struktur File
 
-Perlu diperhatikan bahwa publikasi website tidak sekaligus memindahkan Ollama ke server. Fitur AI masih membutuhkan Ollama yang berjalan di komputer lokal pengguna.
+```
+dedupeguard/
+├── index.html        # Halaman utama
+├── checkout.html     # Halaman checkout
+├── analytics.html    # Dashboard analytics
+├── style.css         # Style utama (dipakai semua halaman)
+├── checkout.css
+├── analytics.css
+├── plans.js          # Data paket, promo, PPN, langganan (dipakai bersama)
+├── script.js         # Scanner, riwayat, pricing, AI
+├── checkout.js
+├── analytics.js
+├── package.json      # npm run dev
+└── .vscode/          # Pengaturan & rekomendasi ekstensi VS Code
+```
 
-Pengolahan Data dan Privasi
+## Data & Privasi
 
-DedupeGuard dirancang agar pemeriksaan file dapat dilakukan langsung dari browser. File yang dipilih dibaca untuk menghasilkan hash SHA-256 dan membandingkan kesamaan kontennya.
+- File tidak pernah di-upload. Hashing dilakukan di browser.
+- Riwayat scan disimpan di **IndexedDB**, sedangkan order dan status paket di **localStorage**, pada browser yang sama.
+- Menghapus data browser akan menghapus riwayat, order, dan status paket.
 
-Beberapa hal terkait penyimpanan data:
+## Lisensi
 
-* File yang diperiksa tidak perlu diunggah ke server untuk proses deteksi.
-* Informasi riwayat pemindaian disimpan menggunakan IndexedDB pada browser.
-* Riwayat tetap tersedia ketika halaman dibuka kembali melalui browser dan perangkat yang sama.
-* Asisten AI menggunakan layanan Ollama lokal.
-
-Hal yang Perlu Diperhatikan
-
-* Waktu pemeriksaan dapat bertambah apabila jumlah atau ukuran file yang dipilih semakin besar.
-* Riwayat pemindaian tersimpan pada browser yang digunakan, bukan otomatis tersinkronisasi ke perangkat lain.
-* Penghapusan data browser dapat memengaruhi riwayat yang tersimpan.
-* Penggunaan AI memerlukan instalasi Ollama dan model yang sesuai.
-* Fitur AI lokal tidak otomatis bisa diakses oleh pengunjung melalui website yang sudah dipublikasikan di Vercel.
-
-Lisensi
-
-Proyek ini menggunakan lisensi MIT.
+MIT

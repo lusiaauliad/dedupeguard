@@ -1,0 +1,132 @@
+// DEDUPEGUARD - SHARED PLAN & SUBSCRIPTION HELPERS
+// Used by index.html and checkout.html
+
+const PLANS = {
+  free: {
+    id: "free",
+    name: "Free",
+    monthly: 0,
+    yearly: 0,
+    fileLimit: 25,
+    features: ["Up to 25 files per scan", "SHA-256 detection", "Local history"]
+  },
+  pro: {
+    id: "pro",
+    name: "Pro",
+    monthly: 49000,
+    yearly: 470000,
+    fileLimit: Infinity,
+    features: ["Unlimited files per scan", "Folder scanning", "Export CSV reports", "AI with scan context"]
+  },
+  team: {
+    id: "team",
+    name: "Team",
+    monthly: 149000,
+    yearly: 1430000,
+    fileLimit: Infinity,
+    features: ["Everything in Pro", "Up to 5 members", "Business invoice"]
+  }
+};
+
+const PROMO_CODES = {
+  HEMAT20: { type: "percent", value: 20, label: "20% off" },
+  DEDUPE10: { type: "percent", value: 10, label: "10% off" },
+  WELCOME25K: { type: "fixed", value: 25000, label: "Rp25.000 off" }
+};
+
+const TAX_RATE = 0.11; // PPN 11%
+const SUBSCRIPTION_KEY = "dedupeguard_subscription";
+const ORDERS_KEY = "dedupeguard_orders";
+
+function formatRupiah(amount) {
+  return "Rp" + Math.round(amount).toLocaleString("id-ID");
+}
+
+function safeStorageGet(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (error) {
+    return fallback;
+  }
+}
+
+function safeStorageSet(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function getSubscription() {
+  const sub = safeStorageGet(SUBSCRIPTION_KEY, null);
+  if (!sub || !PLANS[sub.plan]) {
+    return { plan: "free" };
+  }
+  if (sub.expiresAt && new Date(sub.expiresAt) < new Date()) {
+    return { plan: "free", expired: true };
+  }
+  return sub;
+}
+
+function setSubscription(sub) {
+  return safeStorageSet(SUBSCRIPTION_KEY, sub);
+}
+
+function cancelSubscription() {
+  try {
+    localStorage.removeItem(SUBSCRIPTION_KEY);
+  } catch (error) {
+    /* ignore */
+  }
+}
+
+function getCurrentPlan() {
+  return PLANS[getSubscription().plan] || PLANS.free;
+}
+
+function isPaidPlan() {
+  return getSubscription().plan !== "free";
+}
+
+function calculateOrder(planId, billing, promoCode) {
+  const plan = PLANS[planId] || PLANS.pro;
+  const subtotal = billing === "yearly" ? plan.yearly : plan.monthly;
+  const fullYearPrice = plan.monthly * 12;
+  const yearlySaving = billing === "yearly" ? fullYearPrice - plan.yearly : 0;
+
+  let discount = 0;
+  const promo = promoCode ? PROMO_CODES[promoCode.toUpperCase()] : null;
+  if (promo) {
+    discount = promo.type === "percent"
+      ? Math.round(subtotal * promo.value / 100)
+      : Math.min(promo.value, subtotal);
+  }
+
+  const taxable = subtotal - discount;
+  const tax = Math.round(taxable * TAX_RATE);
+  const total = taxable + tax;
+
+  return { plan, billing, subtotal, yearlySaving, promo, discount, tax, total };
+}
+
+// File category helper (shared by scanner and analytics)
+const FILE_CATEGORIES = {
+  Images: ["jpg", "jpeg", "png", "gif", "webp", "heic", "bmp", "svg", "jfif", "tiff"],
+  Videos: ["mp4", "mov", "avi", "mkv", "webm", "m4v"],
+  Audio: ["mp3", "wav", "m4a", "aac", "flac", "ogg"],
+  Documents: ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "md", "odt", "rtf"],
+  Archives: ["zip", "rar", "7z", "tar", "gz"],
+  Code: ["js", "ts", "html", "css", "py", "java", "json", "xml", "php", "c", "cpp"]
+};
+
+function fileCategory(file) {
+  const name = file.name || "";
+  const ext = name.includes(".") ? name.split(".").pop().toLowerCase() : "";
+  for (const [category, extensions] of Object.entries(FILE_CATEGORIES)) {
+    if (extensions.includes(ext)) return category;
+  }
+  return "Other";
+}

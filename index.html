@@ -1,29 +1,38 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DedupeGuard - Smart File Detection</title>
+  <meta name="description" content="DedupeGuard - detect duplicate files privately in your browser using SHA-256 content matching.">
+  <title>DedupeGuard - Smart Duplicate File Detection</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <header class="navbar">
-    <a href="#" class="logo">
+    <a href="#home" class="logo">
       <span class="logo-icon">D</span>
       DedupeGuard
     </a>
 
-    <nav>
-      <a href="#home">Home</a>
+    <nav id="mainNav">
       <a href="#features">Features</a>
-      <a href="#how-it-works">How It Works</a>
+      <a href="#scanner">Scanner</a>
+      <a href="#history">History</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#ai-assistant">AI Assistant</a>
+      <a href="analytics.html">Analytics</a>
     </nav>
 
-    <a href="#scanner" class="nav-button">Get Started</a>
+    <div class="nav-right">
+      <span id="planBadge" class="plan-badge free">Free</span>
+      <a href="#scanner" class="nav-button">Get Started</a>
+      <button id="menuToggle" class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+    </div>
   </header>
 
   <main>
+    <!-- HERO -->
     <section class="hero" id="home">
       <div class="hero-content">
         <span class="tagline">SMART FILE MANAGEMENT</span>
@@ -38,28 +47,30 @@
           storage space. Manage your files smarter, faster, and safer.
         </p>
 
-        <a href="#scanner" class="primary-button">
-          Scan Your Files →
-        </a>
+        <div class="hero-actions">
+          <a href="#scanner" class="primary-button">Scan Your Files →</a>
+          <a href="#pricing" class="secondary-button">See Plans</a>
+        </div>
 
         <div class="hero-note">
           <span>✓</span> Private processing
           <span>✓</span> No file upload required
+          <span>✓</span> SHA-256 matching
         </div>
       </div>
 
       <div class="hero-visual">
         <div class="visual-card">
           <div class="visual-top">
-            <span>Storage Overview</span>
+            <span>Last Scan Overview</span>
             <span class="status">● Protected</span>
           </div>
 
-          <div class="storage-number">68%</div>
+          <div class="storage-number" id="savingPercent">0%</div>
           <div class="storage-bar">
-            <div></div>
+            <div id="savingBar"></div>
           </div>
-          <p>Storage currently used</p>
+          <p id="savingCaption">Run a scan to see how much space duplicates are wasting.</p>
 
           <div class="visual-stats">
             <div>
@@ -75,6 +86,7 @@
       </div>
     </section>
 
+    <!-- FEATURES -->
     <section class="features" id="features">
       <div class="section-heading">
         <span class="tagline">OUR FEATURES</span>
@@ -86,23 +98,42 @@
         <article class="feature-card">
           <div class="feature-icon">⌕</div>
           <h3>Duplicate Detection</h3>
-          <p>Identify identical files through secure file fingerprinting.</p>
+          <p>Identify identical files by content (SHA-256), not just by file name.</p>
         </article>
 
         <article class="feature-card">
           <div class="feature-icon">▤</div>
           <h3>Storage Overview</h3>
-          <p>See how many files you have scanned and how much space could be saved.</p>
+          <p>See how many files you scanned and how much space could be saved.</p>
         </article>
 
         <article class="feature-card">
           <div class="feature-icon">✦</div>
           <h3>Smart Recommendations</h3>
-          <p>Get helpful recommendations for managing your files.</p>
+          <p>Get practical advice from the built-in assistant or your local Ollama AI.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">⛨</div>
+          <h3>Private by Design</h3>
+          <p>Files never leave your device. Hashing runs entirely inside your browser.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">⟲</div>
+          <h3>Scan History</h3>
+          <p>Previous results are stored locally with IndexedDB so you can review them later.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">⤓</div>
+          <h3>Export Reports <em class="pro-tag">PRO</em></h3>
+          <p>Download the full scan result as a CSV report for cleanup or documentation.</p>
         </article>
       </div>
     </section>
 
+    <!-- SCANNER -->
     <section class="scanner" id="scanner">
       <div class="section-heading">
         <span class="tagline">FILE SCANNER</span>
@@ -110,55 +141,78 @@
         <p>Select files from your device to start checking for duplicates.</p>
       </div>
 
-      <div class="upload-box" id="dropZone">
+      <div class="upload-box" id="dropZone" tabindex="0">
         <div class="upload-icon">☁</div>
         <h3>Drop your files here</h3>
         <p>or select files directly from your device</p>
 
-        <label for="fileInput" class="primary-button">
-          Choose Files
-        </label>
+        <div class="upload-buttons">
+          <label for="fileInput" class="primary-button">Choose Files</label>
+          <label for="folderInput" class="secondary-button">Choose Folder</label>
+        </div>
 
         <input type="file" id="fileInput" multiple hidden>
+        <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
 
-        <small>Your files are processed locally in your browser.</small>
+        <small id="limitNote">Your files are processed locally in your browser.</small>
+      </div>
+
+      <div class="selected-panel" id="selectedPanel" hidden>
+        <div class="selected-header">
+          <strong id="selectedSummary">0 files selected</strong>
+          <button id="clearSelection" class="text-button">Clear selection</button>
+        </div>
+        <div id="selectedList" class="selected-list"></div>
       </div>
 
       <div class="scan-actions">
-        <button id="scanButton" class="primary-button" disabled>
-          Scan Files
-        </button>
+        <button id="scanButton" class="primary-button" disabled>Scan Files</button>
       </div>
 
-      <div id="scanStatus" class="scan-status"></div>
+      <div class="progress" id="progressWrap" hidden>
+        <div class="progress-bar"><div id="progressFill"></div></div>
+      </div>
+      <div id="scanStatus" class="scan-status" role="status" aria-live="polite"></div>
 
       <div class="results" id="results">
-        <h3>Scan Results</h3>
+        <div class="results-header">
+          <h3>Scan Results</h3>
+          <div class="results-tools" id="resultsTools" hidden>
+            <div class="filter-tabs" role="tablist">
+              <button class="filter-tab active" data-filter="all">All</button>
+              <button class="filter-tab" data-filter="duplicate">Duplicates</button>
+              <button class="filter-tab" data-filter="original">Originals</button>
+            </div>
+            <button id="exportButton" class="secondary-button small">⤓ Export CSV <em class="pro-tag">PRO</em></button>
+          </div>
+        </div>
         <div id="fileList">
           <p class="empty-state">No files scanned yet.</p>
         </div>
       </div>
     </section>
-<section class="history-section" id="history">
-  <div class="section-heading">
-    <span class="tagline">LOCAL DATABASE</span>
-    <h2>Scan History</h2>
-    <p>Your previous scan results, saved privately on this device.</p>
-  </div>
 
-  <div class="history-card">
-    <div class="history-header">
-      <h3>Recent Scans</h3>
-      <button id="clearHistory" class="clear-button">
-        Clear History
-      </button>
-    </div>
+    <!-- HISTORY -->
+    <section class="history-section" id="history">
+      <div class="section-heading">
+        <span class="tagline">LOCAL DATABASE</span>
+        <h2>Scan History</h2>
+        <p>Your previous scan results, saved privately on this device.</p>
+      </div>
 
-    <div id="historyList">
-      <p class="empty-state">No scan history yet.</p>
-    </div>
-  </div>
-</section>
+      <div class="history-card">
+        <div class="history-header">
+          <h3>Recent Scans</h3>
+          <button id="clearHistory" class="clear-button">Clear History</button>
+        </div>
+
+        <div id="historyList">
+          <p class="empty-state">No scan history yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
     <section class="how-it-works" id="how-it-works">
       <div class="section-heading">
         <span class="tagline">HOW IT WORKS</span>
@@ -169,46 +223,140 @@
         <div>
           <span>01</span>
           <h3>Select Files</h3>
-          <p>Choose files from your device.</p>
+          <p>Choose files or a whole folder from your device.</p>
         </div>
 
         <div>
           <span>02</span>
           <h3>Scan Duplicates</h3>
-          <p>Let the system compare file fingerprints.</p>
+          <p>DedupeGuard compares file sizes, then SHA-256 fingerprints.</p>
         </div>
 
         <div>
           <span>03</span>
           <h3>Save Storage</h3>
-          <p>Review duplicate files and manage your storage.</p>
+          <p>Review the duplicate groups and clean up your storage.</p>
         </div>
       </div>
     </section>
+
+    <!-- PRICING -->
+    <section class="pricing" id="pricing">
+      <div class="section-heading">
+        <span class="tagline">PRICING</span>
+        <h2>Choose Your Plan</h2>
+        <p>Start free. Upgrade when you need bigger scans and reports.</p>
+      </div>
+
+      <div class="billing-toggle" role="group" aria-label="Billing period">
+        <button class="billing-option active" data-billing="monthly">Monthly</button>
+        <button class="billing-option" data-billing="yearly">Yearly <em>Save 20%</em></button>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="price-card" data-plan="free">
+          <h3>Free</h3>
+          <p class="price-desc">For quick personal checks.</p>
+          <div class="price"><span class="amount" data-price="free">Rp0</span><span class="period">/forever</span></div>
+          <ul>
+            <li>Up to 25 files per scan</li>
+            <li>SHA-256 duplicate detection</li>
+            <li>Local scan history</li>
+            <li>Built-in recommendations</li>
+          </ul>
+          <button class="secondary-button full plan-cta" data-plan="free">Current Plan</button>
+        </article>
+
+        <article class="price-card featured" data-plan="pro">
+          <span class="popular">Most Popular</span>
+          <h3>Pro</h3>
+          <p class="price-desc">For creators and power users.</p>
+          <div class="price"><span class="amount" data-price="pro">Rp49.000</span><span class="period">/month</span></div>
+          <p class="yearly-note" data-note="pro"></p>
+          <ul>
+            <li>Unlimited files per scan</li>
+            <li>Folder scanning</li>
+            <li>Export CSV reports</li>
+            <li>AI assistant with scan context</li>
+            <li>Priority email support</li>
+          </ul>
+          <a href="checkout.html?plan=pro&billing=monthly" class="primary-button full plan-cta" data-plan="pro">Upgrade to Pro</a>
+        </article>
+
+        <article class="price-card" data-plan="team">
+          <h3>Team</h3>
+          <p class="price-desc">For small teams sharing storage.</p>
+          <div class="price"><span class="amount" data-price="team">Rp149.000</span><span class="period">/month</span></div>
+          <p class="yearly-note" data-note="team"></p>
+          <ul>
+            <li>Everything in Pro</li>
+            <li>Up to 5 team members</li>
+            <li>Shared cleanup guidelines</li>
+            <li>Invoice for business</li>
+          </ul>
+          <a href="checkout.html?plan=team&billing=monthly" class="secondary-button full plan-cta" data-plan="team">Choose Team</a>
+        </article>
+      </div>
+
+      <div class="subscription-box" id="subscriptionBox" hidden></div>
+    </section>
+
+    <!-- AI ASSISTANT -->
+    <section class="ai-assistant" id="ai-assistant">
+      <div class="section-heading">
+        <span class="tagline">POWERED BY LOCAL AI</span>
+        <h2>DedupeGuard AI Assistant</h2>
+        <p>Get smart recommendations for managing your files.</p>
+      </div>
+
+      <div class="ai-card">
+        <div class="ai-status">
+          <span id="aiStatusDot" class="dot"></span>
+          <span id="aiStatusText">Checking Ollama connection...</span>
+        </div>
+
+        <div class="ai-suggestions">
+          <button class="chip" data-q="Which duplicate files should I delete first?">Which files to delete first?</button>
+          <button class="chip" data-q="How can I prevent duplicate files in the future?">How to prevent duplicates?</button>
+          <button class="chip" data-q="Summarize my scan result.">Summarize my scan</button>
+        </div>
+
+        <textarea id="aiQuestion" placeholder="Ask something about duplicate files..." rows="3"></textarea>
+
+        <button id="askAIButton" class="primary-button">Ask AI</button>
+
+        <div id="aiResponse">
+          <p>Your AI recommendations will appear here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq" id="faq">
+      <div class="section-heading">
+        <span class="tagline">FAQ</span>
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+        <details>
+          <summary>Are my files uploaded to a server?</summary>
+          <p>No. Files are read and hashed inside your browser. Only a summary of each scan (counts and sizes) is saved in your browser's IndexedDB.</p>
+        </details>
+        <details>
+          <summary>Does DedupeGuard delete files automatically?</summary>
+          <p>No. DedupeGuard only reports duplicates. You stay in control and decide what to remove.</p>
+        </details>
+        <details>
+          <summary>Why does the AI say Ollama is offline?</summary>
+          <p>The AI runs on your own computer with Ollama. Run <code>ollama run llama3.2:1b</code> in a terminal. When Ollama is offline, DedupeGuard falls back to built-in recommendations.</p>
+        </details>
+        <details>
+          <summary>Is the checkout real?</summary>
+          <p>This prototype uses a demo checkout. No real payment is processed and no card data is sent anywhere.</p>
+        </details>
+      </div>
+    </section>
   </main>
-  <section class="ai-assistant" id="ai-assistant">
-  <div class="section-heading">
-    <span class="tagline">POWERED BY LOCAL AI</span>
-    <h2>DedupeGuard AI Assistant</h2>
-    <p>Get smart recommendations for managing your files.</p>
-  </div>
-
-  <div class="ai-card">
-    <textarea
-      id="aiQuestion"
-      placeholder="Ask something about duplicate files..."
-      rows="3"
-    ></textarea>
-
-    <button id="askAIButton">
-      Ask AI
-    </button>
-
-    <div id="aiResponse">
-      <p>Your AI recommendations will appear here.</p>
-    </div>
-  </div>
-</section>
 
   <footer>
     <a href="#home" class="logo">
@@ -216,9 +364,13 @@
       DedupeGuard
     </a>
     <p>Smart File Management. Better Storage.</p>
-    <small>©️ 2026 DedupeGuard. All rights reserved.</small>
+    <p class="footer-links"><a href="#pricing">Pricing</a> · <a href="checkout.html">Checkout</a> · <a href="analytics.html">Analytics</a></p>
+    <small>© 2026 DedupeGuard. All rights reserved.</small>
   </footer>
 
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="plans.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
