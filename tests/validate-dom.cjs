@@ -46,7 +46,7 @@ for (const htmlFile of required.filter(f => f.endsWith(".html"))) {
   const html = fs.readFileSync(path.join(root, htmlFile), "utf8");
   for (const match of html.matchAll(/(?:href|src)="([^"#?:]+)(?:[?#][^"]*)?"/g)) {
     const target = match[1];
-    if (!target || target.startsWith("//")) continue;
+    if (!target || target.startsWith("//") || target.startsWith("/_vercel/")) continue;
     if (!fs.existsSync(path.join(root, target))) {
       console.error(`✗ ${htmlFile}: link rusak -> ${target}`);
       failed = true;

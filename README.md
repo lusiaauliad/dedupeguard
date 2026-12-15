@@ -71,6 +71,12 @@ Setiap push ke GitHub otomatis ter-deploy oleh Vercel. Pengaturan proyek di Verc
 | Build Command | kosongkan | kosongkan |
 | Output Directory | kosongkan | kosongkan |
 
+## Vercel Web Analytics
+
+Semua halaman sudah memuat script Vercel Web Analytics (`/_vercel/insights/script.js`), sehingga jumlah pengunjung, halaman yang paling sering dibuka, negara, dan perangkat tampil di kartu **Analytics** pada dashboard Vercel. Fitur ini perlu diaktifkan sekali: **Project → Analytics → Enable**, lalu redeploy. Saat dijalankan lokal, script ini tidak aktif dan tidak mengganggu website.
+
+Dashboard Vercel Analytics berbeda dengan halaman `/analytics` milik DedupeGuard. Vercel Analytics menghitung pengunjung website, sedangkan `/analytics` menampilkan data pemindaian dan penjualan.
+
 ## Login admin
 
 Dashboard analytics dilindungi login. Buka `/admin`, masukkan akun admin, lalu dashboard terbuka selama 8 jam (atau sampai klik **Keluar**).
