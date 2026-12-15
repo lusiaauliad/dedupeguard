@@ -6,7 +6,7 @@
 - **URL produksi:** _(isi dengan URL dari dashboard Vercel)_
 - **Paket Pro:** Rp49.000 per bulan, **tanpa perpanjangan otomatis**
 
-DedupeGuard dibuat sebagai jawaban atas masalah cloud yang dirangkum di README utama Kelompok 5 AI. Pengguna sering mengunggah file yang sama berkali-kali sampai cloud penuh, penyimpanan HP tetap penuh walaupun sudah memakai cloud, tidak tahu file mana yang paling banyak memakan kapasitas, dan akhirnya terpaksa membeli kapasitas cloud yang makin mahal.
+DedupeGuard dibuat sebagai jawaban atas masalah cloud yang ditemukan dalam riset tentang penyimpanan cloud. Pengguna sering mengunggah file yang sama berkali-kali sampai cloud penuh, penyimpanan HP tetap penuh walaupun sudah memakai cloud, tidak tahu file mana yang paling banyak memakan kapasitas, dan akhirnya terpaksa membeli kapasitas cloud yang makin mahal.
 
 ## Rute
 
@@ -23,7 +23,7 @@ Dengan `cleanUrls` di `vercel.json`, rute bisa dibuka tanpa `.html` (misalnya `/
 
 ## Masalah dan solusi
 
-| No. masalah (README kelompok) | Masalah | Penanganan DedupeGuard |
+| No. masalah (riset) | Masalah | Penanganan DedupeGuard |
 | --- | --- | --- |
 | 3 | Upload file yang sama berkali-kali sehingga cloud penuh | Deteksi file identik dari isinya (SHA-256), walaupun namanya berbeda |
 | 9 | Penyimpanan device masih penuh padahal sudah memakai cloud | Pindai file atau folder di perangkat dan lihat ruang yang bisa dikosongkan |
@@ -195,4 +195,4 @@ dedupeguard/
 
 ---
 
-Dibuat oleh Kelompok 5 AI.
+Dibuat oleh Lusia Aulia.
