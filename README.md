@@ -2,8 +2,8 @@
 
 > Web app local-first untuk mendeteksi file yang tersimpan lebih dari satu kali. Isi file dicocokkan dengan hash **SHA-256** langsung di browser, tanpa unggah isi file ke server.
 
-- **Status:** Prototipe, siap di-deploy ke Vercel
-- **URL produksi:** _(isi dengan URL dari dashboard Vercel)_
+- **Status:** Live di Vercel dan dapat diakses publik
+- **URL produksi:** https://dedupeguard.vercel.app
 - **Paket Pro:** Rp49.000 per bulan, **tanpa perpanjangan otomatis**
 - **Lisensi:** MIT
 
