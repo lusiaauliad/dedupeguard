@@ -17,10 +17,7 @@ module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
 
   if (req.method === "GET") {
-    const debug = Object.keys(process.env)
-      .filter(key => /SUM|POD|API_KEY|MODE/i.test(key))
-      .map(key => key + ":" + String(process.env[key] || "").length);
-    return sendJson(res, 200, { ok: true, configured: isConfigured(), mode: getMode(), debug });
+    return sendJson(res, 200, { ok: true, configured: isConfigured(), mode: getMode() });
   }
 
   if (req.method !== "POST") {
