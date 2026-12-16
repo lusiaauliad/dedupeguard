@@ -3,7 +3,7 @@
 
 "use strict";
 
-const { PaymentError, getMode, readPaymentStatus, getConfig } = require("./_lib/sumopod");
+const { PaymentError, getMode, readPaymentStatus } = require("./_lib/sumopod");
 const { sendJson } = require("./_lib/auth");
 
 module.exports = async (req, res) => {
@@ -23,21 +23,6 @@ module.exports = async (req, res) => {
   }
 
   try {
-    if (query.debug === "1") {
-      const { apiKey, baseUrl } = getConfig();
-      const paths = [
-        "/payments/" + encodeURIComponent(orderId),
-        paymentId ? "/payments/" + encodeURIComponent(paymentId) : null,
-        "/payments?order_id=" + encodeURIComponent(orderId)
-      ].filter(Boolean);
-      const out = [];
-      for (const apiPath of paths) {
-        const r = await fetch(baseUrl + apiPath, { headers: { "Content-Type": "application/json", "X-Api-Key": apiKey } });
-        const t = await r.text();
-        out.push({ apiPath, http: r.status, body: t.slice(0, 700) });
-      }
-      return sendJson(res, 200, { ok: true, debug: out });
-    }
     const result = await readPaymentStatus(orderId, paymentId);
     return sendJson(res, 200, Object.assign({ ok: true, orderId, mode: getMode() }, result));
   } catch (error) {
