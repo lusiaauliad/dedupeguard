@@ -133,9 +133,11 @@
     if (button) button.disabled = true;
     renderPending(record, "Memeriksa status pembayaran ke Sumopod...");
 
+    const statusQuery = "order_id=" + encodeURIComponent(record.orderId)
+      + (record.paymentId ? "&payment_id=" + encodeURIComponent(record.paymentId) : "");
     let response = null;
     try {
-      response = await fetch("/api/payment-status?order_id=" + encodeURIComponent(record.orderId));
+      response = await fetch("/api/payment-status?" + statusQuery);
     } catch (error) {
       response = null;
     }

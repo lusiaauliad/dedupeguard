@@ -227,6 +227,22 @@ test("payment-status: pending berarti belum paid, order_id wajib", async () => {
   assert.equal(wrongMethod.statusCode, 405);
 });
 
+test("payment-status pakai endpoint publik Sumopod kalau ada payment_id", async () => {
+  await withEnv({ SUMOPOD_API_KEY: "test-key", SUMOPOD_BASE_URL: undefined }, () =>
+    withFetchMock(() => sumopodOk({ status: "paid", order_id: "DG-555", amount: 43512 }), async (calls) => {
+      const res = mockRes();
+      await status({ method: "GET", query: { order_id: "DG-555", payment_id: "uuid-555" } }, res);
+
+      assert.equal(res.statusCode, 200);
+      const body = res.json();
+      assert.equal(body.paid, true);
+      assert.equal(body.status, "paid");
+      assert.equal(body.verified, true);
+      assert.equal(body.amount, 43512);
+      assert.equal(calls[0].url, "https://api-pay-sandbox.sumopod.com/api/v1/public/payments/uuid-555/status");
+    }));
+});
+
 test("payment-status 503 kalau API key belum ada", async () => {
   await withEnv({ SUMOPOD_API_KEY: undefined }, () =>
     withFetchMock(() => { throw new Error("fetch tidak boleh dipanggil"); }, async () => {

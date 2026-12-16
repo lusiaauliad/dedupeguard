@@ -20,18 +20,21 @@ function getMode() {
   return String(process.env.SUMOPOD_MODE || "sandbox").toLowerCase() === "live" ? "live" : "sandbox";
 }
 
+function getBaseUrl() {
+  const baseUrl = String(process.env.SUMOPOD_BASE_URL || DEFAULT_BASE_URL).trim().replace(/\/+$/, "");
+  if (!baseUrl.startsWith("https://")) {
+    throw new PaymentError(500, "Konfigurasi SUMOPOD_BASE_URL tidak aman.");
+  }
+  return baseUrl;
+}
+
 function getConfig() {
   const apiKey = String(process.env.SUMOPOD_API_KEY || "").trim();
   if (!apiKey) {
     throw new PaymentError(503, "SUMOPOD_API_KEY belum diatur di server, jadi checkout memakai mode demo.");
   }
 
-  const baseUrl = String(process.env.SUMOPOD_BASE_URL || DEFAULT_BASE_URL).trim().replace(/\/+$/, "");
-  if (!baseUrl.startsWith("https://")) {
-    throw new PaymentError(500, "Konfigurasi SUMOPOD_BASE_URL tidak aman.");
-  }
-
-  return { apiKey, baseUrl };
+  return { apiKey, baseUrl: getBaseUrl() };
 }
 
 function isConfigured() {
@@ -186,7 +189,42 @@ function pickPaidAt(record) {
   return record.paid_at || record.paidAt || record.completed_at || record.completedAt || null;
 }
 
+// Endpoint publik Sumopod: status pembayaran berdasarkan payment_id (UUID).
+// GET {base}/public/payments/{payment_id}/status -> { status, order_id, amount, ... }
+async function readPublicStatus(paymentId) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch(
+      getBaseUrl() + "/public/payments/" + encodeURIComponent(paymentId) + "/status",
+      { headers: { Accept: "application/json" }, signal: controller.signal }
+    );
+    if (!response.ok) return null;
+    const payload = await response.json();
+    const status = pickStatus(payload);
+    if (!status) return null;
+    return {
+      status,
+      paid: isPaidStatus(status),
+      verified: true,
+      paidAt: pickPaidAt(payload),
+      amount: payload.amount || null
+    };
+  } catch (error) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function readPaymentStatus(orderId, paymentId) {
+  // Sumopod Managed Payment tidak punya GET /payments/{id} ber-API-key (404).
+  // Status dicek lewat endpoint publik dengan payment_id dari respons checkout.
+  if (paymentId) {
+    const publicResult = await readPublicStatus(paymentId);
+    if (publicResult) return publicResult;
+  }
+
   const attempts = [];
   if (paymentId) attempts.push("/payments/" + encodeURIComponent(paymentId));
   if (orderId) attempts.push("/payments?order_id=" + encodeURIComponent(orderId));
