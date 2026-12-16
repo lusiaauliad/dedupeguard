@@ -40,7 +40,7 @@ Dengan `cleanUrls` di `vercel.json`, rute bisa dibuka tanpa `.html` (misalnya `/
 - **Riwayat pemindaian:** tersimpan di IndexedDB, termasuk rincian per tipe file.
 - **Ekspor CSV (Pro):** laporan lengkap berisi nama file, ukuran, status, file asli, dan hash.
 - **Asisten AI:** terhubung ke Ollama lokal (`llama3.2:1b`) dengan indikator online/offline. Kalau Ollama tidak berjalan, otomatis memakai rekomendasi bawaan.
-- **Checkout mode demo:** QRIS, Virtual Account (BCA, BNI, BRI, Mandiri, Permata), E-Wallet (GoPay, OVO, DANA, ShopeePay), dan kartu kredit/debit. Kode promo, PPN 11%, validasi form, dan struk yang bisa dicetak atau disimpan sebagai PDF.
+- **Checkout dengan payment gateway Sumopod (QRIS, Sandbox):** tombol Bayar memanggil `/api/checkout`, harga dihitung di server (`plans.js`: paket, promo, PPN 11%), lalu browser diarahkan ke tautan pembayaran QRIS Sumopod. Status dicek ulang di `/payment-success` lewat `/api/payment-status`, dan paket baru aktif setelah status `paid`. Kalau `SUMOPOD_API_KEY` belum diatur, checkout otomatis memakai mode demo (QRIS, Virtual Account, E-Wallet, kartu uji). Kode promo, validasi form, dan struk cetak/PDF tetap ada.
 - **Dashboard analytics dengan login admin** (mengikuti gaya dashboard admin Miss Matcha): KPI, grafik Harian/Mingguan/Bulanan, analitik pemindaian, penjualan, daftar pesanan, dan ekspor CSV. Tombol **Muat data demo** mengisi contoh data untuk presentasi.
 - **Responsif dan PWA:** tampilan HP dengan menu ☰, serta manifest supaya bisa dipasang di layar utama.
 
@@ -58,7 +58,27 @@ Dengan `cleanUrls` di `vercel.json`, rute bisa dibuka tanpa `.html` (misalnya `/
 
 Harga belum termasuk PPN 11%. Kode promo untuk demo: `HEMAT20` (diskon 20%), `DEDUPE10` (diskon 10%), `WELCOME25K` (potongan Rp25.000).
 
-Checkout berjalan dalam **mode demo**: tidak ada pembayaran sungguhan dan nomor kartu tidak disimpan. Kartu uji `4242 4242 4242 4242` akan berhasil, sedangkan `4000 0000 0000 0002` akan ditolak (untuk mencoba alur gagal bayar). Pembayaran sungguhan butuh payment gateway dan backend.
+Checkout memakai **payment gateway Sumopod** dengan metode QRIS. Alur resmi:
+
+1. `checkout.js` mengirim `plan`, `billing`, `promoCode`, dan data pembeli ke `POST /api/checkout`.
+2. Server menghitung harga dengan `calculateOrder` dari `plans.js` (promo + PPN 11%). Nilai `amount` dari browser diabaikan.
+3. Server membuat pembayaran QRIS ke Sumopod (`POST /payments`) dan mengembalikan `paymentLinkUrl`. Browser diarahkan ke tautan itu.
+4. Setelah pembeli kembali ke `/payment-success?order_id=...`, halaman memverifikasi ke `GET /api/payment-status?order_id=...`. Paket Pro/Tim baru aktif di `localStorage` dan order baru tercatat di dashboard analytics kalau status sudah `paid`. Kalau belum, tampil **Menunggu pembayaran** dengan tombol **Cek ulang pembayaran**.
+
+Kalau `SUMOPOD_API_KEY` belum diatur, `/api/checkout` menjawab 503 dan checkout otomatis memakai **mode demo** yang lama: tidak ada pembayaran sungguhan dan nomor kartu tidak disimpan. Kartu uji `4242 4242 4242 4242` berhasil, `4000 0000 0000 0002` ditolak.
+
+### Environment variable pembayaran
+
+Salin `.env.example` menjadi `.env` untuk pengembangan lokal (file `.env` sudah di-ignore dan tidak boleh di-commit). Di Vercel: **Project → Settings → Environment Variables**, lalu **Redeploy**.
+
+| Variabel | Wajib | Default | Fungsi |
+| --- | --- | --- | --- |
+| `SUMOPOD_API_KEY` | ya, untuk pembayaran sungguhan | - | API key Sumopod, dikirim lewat header `X-Api-Key`. Kosong = mode demo. |
+| `SUMOPOD_BASE_URL` | tidak | `https://api-pay-sandbox.sumopod.com/api/v1` | Base URL API Sumopod. |
+| `SUMOPOD_MODE` | tidak | `sandbox` | `sandbox` atau `live`. |
+| `SITE_URL` | tidak | host permintaan | Origin publik untuk `success_return_url` dan `cancel_return_url`. |
+
+`success_return_url` diarahkan ke `/payment-success.html?order_id=...` dan `cancel_return_url` ke `/checkout.html`. Jangan pernah menaruh API key di kode, README, atau commit.
 
 ## Akses langsung (production)
 
@@ -147,6 +167,7 @@ Atau jalankan satu per satu:
 node --check script.js
 node --test tests/plans.test.cjs     # harga, promo, PPN, kategori file
 node --test tests/admin-auth.test.cjs  # login admin, token, dan sesi kedaluwarsa
+node --test tests/checkout-api.test.cjs  # /api/checkout dan /api/payment-status (mock fetch)
 node tests/validate-dom.cjs          # ID di JS ada di HTML, link antarhalaman tidak rusak
 ```
 
@@ -176,13 +197,19 @@ dedupeguard/
 ├── vercel.json             # cleanUrls dan rewrite /dedupeguard
 ├── package.json            # npm run dev dan npm test
 ├── api/
+│   ├── checkout.js         # POST /api/checkout (harga server + Sumopod QRIS)
+│   ├── payment-status.js   # GET /api/payment-status?order_id=
 │   ├── admin-login.js      # POST /api/admin-login
 │   ├── admin-verify.js     # GET /api/admin-verify
-│   └── _lib/auth.js        # Token dan pengecekan password
+│   └── _lib/
+│       ├── auth.js         # Token dan pengecekan password
+│       └── sumopod.js      # Konfigurasi dan request ke API Sumopod
 ├── tests/
 │   ├── plans.test.cjs
 │   ├── admin-auth.test.cjs
+│   ├── checkout-api.test.cjs
 │   └── validate-dom.cjs
+├── .env.example            # Contoh environment variable, tanpa rahasia
 └── .vscode/                # Rekomendasi ekstensi, pengaturan, dan konfigurasi debug
 ```
 

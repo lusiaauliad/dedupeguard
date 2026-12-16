@@ -12,7 +12,7 @@ const pairs = [
   ["admin.html", ["admin.js"]]
 ];
 
-const required = ["index.html", "checkout.html", "payment-success.html", "legal.html", "analytics.html", "admin.html", "plans.js", "admin-auth.js", "api/admin-login.js", "api/admin-verify.js", "vercel.json"];
+const required = ["index.html", "checkout.html", "payment-success.html", "legal.html", "analytics.html", "admin.html", "plans.js", "admin-auth.js", "api/admin-login.js", "api/admin-verify.js", "api/checkout.js", "api/payment-status.js", "api/_lib/sumopod.js", ".env.example", "vercel.json"];
 let failed = false;
 
 for (const file of required) {

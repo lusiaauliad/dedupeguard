@@ -361,12 +361,110 @@ $("#checkoutForm").addEventListener("submit", async event => {
   }
   $("#agreeError").textContent = "";
 
-  await simulatePayment();
+  await startPayment();
 });
 
 $("#agree").addEventListener("change", () => {
   if ($("#agree").checked) $("#agreeError").textContent = "";
 });
+
+// Order yang belum dibayar disimpan terpisah supaya tidak ikut tercatat di dashboard analytics.
+const PENDING_ORDERS_KEY = "dedupeguard_pending_orders";
+
+function savePendingOrder(record) {
+  const pending = safeStorageGet(PENDING_ORDERS_KEY, []);
+  const index = pending.findIndex(item => item.orderId === record.orderId);
+  if (index === -1) pending.push(record);
+  else pending[index] = record;
+  safeStorageSet(PENDING_ORDERS_KEY, pending.slice(-20));
+}
+
+async function startPayment() {
+  const order = currentOrder();
+  const buyer = {
+    name: $("#fullName").value.trim(),
+    email: $("#email").value.trim(),
+    phone: $("#phone").value.trim(),
+    company: $("#company").value.trim(),
+    city: $("#city").value.trim()
+  };
+
+  const overlay = $("#processing");
+  const text = $("#processingText");
+  const payButton = $("#payButton");
+  payButton.disabled = true;
+  overlay.hidden = false;
+  text.textContent = "Membuat kode pembayaran QRIS...";
+
+  let response = null;
+  try {
+    response = await fetch("/api/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        plan: state.plan,
+        billing: state.billing,
+        promoCode: order.promo ? state.promoCode : "",
+        buyer
+      })
+    });
+  } catch (error) {
+    response = null;
+  }
+
+  if (!response) {
+    overlay.hidden = true;
+    payButton.disabled = false;
+    showToast("Server pembayaran tidak bisa dihubungi. Coba lagi.", "warning");
+    return;
+  }
+
+  let result = {};
+  try {
+    result = await response.json();
+  } catch (error) {
+    result = {};
+  }
+
+  // Sumopod belum dikonfigurasi di server: pakai alur demo yang sekarang.
+  if (response.status === 503) {
+    overlay.hidden = true;
+    payButton.disabled = false;
+    showToast("Pembayaran Sumopod belum aktif, memakai mode demo.", "warning");
+    await simulatePayment();
+    return;
+  }
+
+  if (!response.ok || !result.paymentLinkUrl) {
+    overlay.hidden = true;
+    payButton.disabled = false;
+    showToast(result.message || "Pembayaran belum dapat diproses. Coba lagi.", "warning");
+    return;
+  }
+
+  savePendingOrder({
+    orderId: result.orderId,
+    paymentId: result.paymentId || "",
+    date: new Date().toISOString(),
+    plan: state.plan,
+    billing: state.billing,
+    name: buyer.name,
+    email: buyer.email,
+    phone: buyer.phone,
+    company: buyer.company,
+    city: buyer.city,
+    method: "qris",
+    methodLabel: "QRIS Sumopod",
+    promoCode: order.promo ? state.promoCode : "",
+    subtotal: order.subtotal,
+    discount: order.discount,
+    tax: order.tax,
+    total: typeof result.amount === "number" ? result.amount : order.total,
+    status: "pending"
+  });
+
+  window.location.href = result.paymentLinkUrl;
+}
 
 function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));

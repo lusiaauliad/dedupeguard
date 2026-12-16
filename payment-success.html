@@ -22,8 +22,8 @@
     <a href="index.html#scanner" class="nav-button">Ke Pemindai →</a>
   </header>
 
-  <div class="demo-banner">
-    Mode demo: tidak ada uang yang ditarik. Struk ini hanya untuk simulasi.
+  <div class="demo-banner" id="modeBanner">
+    Pembayaran QRIS diproses oleh Sumopod. Jika gateway belum diatur, halaman ini berjalan dalam mode demo.
   </div>
 
   <main class="checkout-wrap">
@@ -44,6 +44,17 @@
         <div class="step-buttons center">
           <button type="button" class="secondary-button" id="printReceipt">🖨 Cetak / Simpan PDF</button>
           <a href="index.html#scanner" class="primary-button" id="goScan">Mulai Memindai →</a>
+        </div>
+      </section>
+
+      <section class="checkout-card success-card" id="pendingCard" hidden>
+        <div class="success-icon warn">!</div>
+        <h2>Menunggu pembayaran</h2>
+        <p>Pesanan <strong id="pendingOrder">-</strong> sebesar <strong id="pendingTotal">-</strong> belum dikonfirmasi Sumopod. Selesaikan pembayaran QRIS, lalu tekan cek ulang.</p>
+        <p class="receipt-note" id="pendingStatus">Status belum diperiksa.</p>
+        <div class="step-buttons center">
+          <button type="button" class="primary-button" id="recheckPayment">Cek ulang pembayaran</button>
+          <a href="checkout.html" class="secondary-button">Kembali ke Checkout</a>
         </div>
       </section>
 
