@@ -26,9 +26,13 @@ module.exports = async (req, res) => {
     if (query.debug === "1") {
       const { apiKey, baseUrl } = getConfig();
       const paths = [
+        "/payments/status/" + encodeURIComponent(orderId),
+        "/payments/" + encodeURIComponent(orderId) + "/status",
         "/payments/" + encodeURIComponent(orderId),
-        paymentId ? "/payments/" + encodeURIComponent(paymentId) : null,
-        "/payments?order_id=" + encodeURIComponent(orderId)
+        "/payments/" + encodeURIComponent(paymentId || orderId) + "/status",
+        "/payment-status?order_id=" + encodeURIComponent(orderId),
+        "/payments/status?order_id=" + encodeURIComponent(orderId),
+        "/payments"
       ].filter(Boolean);
       const out = [];
       for (const apiPath of paths) {
