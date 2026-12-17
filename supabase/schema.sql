@@ -12,11 +12,12 @@ create table if not exists public.subscriptions (
 
 create table if not exists public.redemptions (
   id uuid primary key default gen_random_uuid(),
-  code_hash text not null unique,
+  code_hash text not null,
   user_id uuid not null references auth.users(id) on delete cascade,
   plan text not null check (plan in ('pro', 'team')),
   period text not null check (period in ('monthly', 'yearly')),
-  redeemed_at timestamptz not null default now()
+  redeemed_at timestamptz not null default now(),
+  unique (code_hash, user_id)
 );
 
 alter table public.subscriptions enable row level security;

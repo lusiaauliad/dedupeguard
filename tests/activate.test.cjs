@@ -1,4 +1,4 @@
-// Tes /api/activate: wajib login, kode benar/salah/kosong, kode dipakai akun lain (409),
+// Tes /api/activate: wajib login, kode benar/salah/kosong, kode sama untuk banyak akun,
 // akun sama idempoten, dan env kosong. Supabase di-mock lewat global.fetch.
 // Jalankan: node --test tests/activate.test.cjs
 const test = require("node:test");
@@ -42,11 +42,13 @@ global.fetch = async (url, options = {}) => {
   if (parsed.pathname === "/rest/v1/redemptions") {
     if (method === "GET") {
       const hash = (parsed.searchParams.get("code_hash") || "").replace(/^eq\./, "");
-      return jsonResponse(200, state.redemptions.filter(row => row.code_hash === hash));
+      const userId = (parsed.searchParams.get("user_id") || "").replace(/^eq\./, "");
+      return jsonResponse(200, state.redemptions.filter(row =>
+        row.code_hash === hash && (!userId || row.user_id === userId)));
     }
     if (method === "POST") {
       const row = JSON.parse(options.body);
-      if (state.redemptions.some(item => item.code_hash === row.code_hash)) {
+      if (state.redemptions.some(item => item.code_hash === row.code_hash && item.user_id === row.user_id)) {
         return jsonResponse(409, { code: "23505" });
       }
       state.redemptions.push(row);
@@ -166,15 +168,23 @@ test("metode selain POST ditolak 405", async () => {
   assert.equal(res.status, 405);
 });
 
-test("kode yang sudah dipakai akun lain ditolak 409", async () => {
+test("dua akun berbeda dengan kode yang sama sama-sama berhasil", async () => {
   const first = await call({ code: "DG-PRO-SATU" }, { token: "token-a" });
   assert.equal(first.status, 200);
+  assert.equal(first.body.plan, "pro");
 
   const second = await call({ code: "DG-PRO-SATU" }, { token: "token-b" });
-  assert.equal(second.status, 409);
-  assert.equal(second.body.ok, false);
-  assert.equal(state.redemptions.length, 1);
-  assert.equal(state.subscriptions.filter(row => row.user_id === USER_B.id).length, 0);
+  assert.equal(second.status, 200);
+  assert.equal(second.body.ok, true);
+  assert.equal(second.body.plan, "pro");
+
+  assert.equal(state.redemptions.length, 2);
+  assert.deepEqual(
+    state.redemptions.map(row => row.user_id).sort(),
+    [USER_A.id, USER_B.id].sort()
+  );
+  assert.equal(state.subscriptions.length, 2);
+  assert.equal(state.subscriptions.filter(row => row.user_id === USER_B.id).length, 1);
 });
 
 test("akun yang sama boleh mengulang kode dan idempoten", async () => {

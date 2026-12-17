@@ -87,47 +87,35 @@ module.exports = async (req, res) => {
   const now = new Date();
 
   try {
-    const existing = await supabase.findRedemption(codeHash);
-    if (existing && existing.user_id !== user.id) {
-      return sendJson(res, 409, { ok: false, error: "Kode ini sudah dipakai akun lain." });
-    }
-
     const subscription = await supabase.getSubscription(user.id);
 
-    if (existing) {
-      // Akun yang sama: idempoten. Jangan perpanjang kalau paket masih aktif.
-      const stillActive = subscription && subscription.expires_at &&
-        new Date(subscription.expires_at).getTime() > now.getTime() &&
-        subscription.plan === match.plan && subscription.period === match.billing;
-      if (stillActive) {
-        return sendJson(res, 200, {
-          ok: true,
-          plan: subscription.plan,
-          billing: subscription.period,
-          activatedAt: subscription.activated_at,
-          expiresAt: subscription.expires_at,
-          repeated: true
-        });
-      }
-    } else {
-      try {
-        await supabase.insertRedemption({
-          code_hash: codeHash,
-          user_id: user.id,
-          plan: match.plan,
-          period: match.billing,
-          redeemed_at: now.toISOString()
-        });
-      } catch (error) {
-        if (error.status === 409) {
-          const raced = await supabase.findRedemption(codeHash);
-          if (raced && raced.user_id !== user.id) {
-            return sendJson(res, 409, { ok: false, error: "Kode ini sudah dipakai akun lain." });
-          }
-        } else {
-          throw error;
-        }
-      }
+    // Catat redemption (code_hash + user_id). Kalau akun ini sudah pernah mencatat
+    // kode yang sama, 409 dari unique constraint diabaikan.
+    try {
+      await supabase.insertRedemption({
+        code_hash: codeHash,
+        user_id: user.id,
+        plan: match.plan,
+        period: match.billing,
+        redeemed_at: now.toISOString()
+      });
+    } catch (error) {
+      if (error.status !== 409) throw error;
+    }
+
+    // Paket akun masih aktif dengan plan/period yang sama: jangan perpanjang (idempoten).
+    const stillActive = subscription && subscription.expires_at &&
+      new Date(subscription.expires_at).getTime() > now.getTime() &&
+      subscription.plan === match.plan && subscription.period === match.billing;
+    if (stillActive) {
+      return sendJson(res, 200, {
+        ok: true,
+        plan: subscription.plan,
+        billing: subscription.period,
+        activatedAt: subscription.activated_at,
+        expiresAt: subscription.expires_at,
+        repeated: true
+      });
     }
 
     const expiresAt = new Date(now.getTime() + days * DAY_MS).toISOString();

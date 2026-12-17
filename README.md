@@ -42,7 +42,7 @@ Dengan `cleanUrls` di `vercel.json`, rute bisa dibuka tanpa `.html` (misalnya `/
 - **Riwayat pemindaian:** tersimpan di IndexedDB, termasuk rincian per tipe file.
 - **Ekspor CSV (Pro):** laporan lengkap berisi nama file, ukuran, status, file asli, dan hash.
 - **Asisten AI:** terhubung ke Ollama lokal (`llama3.2:1b`) dengan indikator online/offline. Kalau Ollama tidak berjalan, otomatis memakai rekomendasi bawaan.
-- **Pembayaran Lynk.id + aktivasi kode:** tombol **Upgrade ke Pro** (bulanan) membuka produk Lynk.id (Rp49.000, harga final tanpa pajak). Setelah membayar, Lynk.id mengirim kode aktivasi; pembeli masuk dulu dengan magic link email (Supabase) lalu memasukkan kode itu di halaman **Aktifkan Kode** (`activation.html`). Server memeriksa kode lewat `POST /api/activate` terhadap env var `CODE_*` (perbandingan timing-safe, jeda 700 ms kalau salah), lalu menyimpan paket di tabel `subscriptions` akun selama 30 hari (bulanan) atau 365 hari (tahunan), tanpa perpanjangan otomatis. Kode yang sama tidak bisa dipakai akun lain (409); akun yang sama boleh mengulang (idempoten). Pro tahunan dan paket Tim masih **Segera hadir**; tinggal mengisi link Lynk.id di `plans.js`.
+- **Pembayaran Lynk.id + aktivasi kode:** tombol **Upgrade ke Pro** (bulanan) membuka produk Lynk.id (Rp49.000, harga final tanpa pajak). Setelah membayar, Lynk.id mengirim kode aktivasi; pembeli masuk dulu dengan magic link email (Supabase) lalu memasukkan kode itu di halaman **Aktifkan Kode** (`activation.html`). Server memeriksa kode lewat `POST /api/activate` terhadap env var `CODE_*` (perbandingan timing-safe, jeda 700 ms kalau salah), lalu menyimpan paket di tabel `subscriptions` akun selama 30 hari (bulanan) atau 365 hari (tahunan), tanpa perpanjangan otomatis. Kode Lynk.id sama untuk semua pembeli, jadi satu kode boleh dipakai banyak akun; akun yang sama boleh mengulang kode dan masa aktif tidak diperpanjang selama paketnya masih aktif (idempoten). Pro tahunan dan paket Tim masih **Segera hadir**; tinggal mengisi link Lynk.id di `plans.js`.
 - **Akun pengguna (Supabase):** magic link email tanpa password. Navbar semua halaman menampilkan **Masuk** kalau belum login, atau email + tombol **Keluar** kalau sudah. Status paket dibaca dari tabel `subscriptions` milik akun (RLS: pengguna hanya bisa SELECT barisnya sendiri; penulisan hanya lewat service role di server).
 - **Dashboard analytics dengan login admin** (mengikuti gaya dashboard admin Miss Matcha): KPI, grafik Harian/Mingguan/Bulanan, analitik pemindaian, penjualan, daftar pesanan, dan ekspor CSV. Tombol **Muat data demo** mengisi contoh data untuk presentasi.
 - **Responsif dan PWA:** tampilan HP dengan menu ☰, serta manifest supaya bisa dipasang di layar utama.
@@ -70,7 +70,7 @@ Harga yang tertera adalah harga final (tanpa pajak tambahan). Kode promo yang ma
 4. Pembeli membuka `login.html` (**Masuk**) dan meminta magic link email; setelah klik tautan di email, pembeli kembali dalam keadaan sudah masuk.
 5. Pembeli membuka `activation.html` (**Aktifkan Kode**) dan memasukkan kode. Browser mengirim `POST /api/activate` dengan header `Authorization: Bearer <access_token>` dan body `{ code }`. Tanpa login atau token tidak valid → 401.
 6. Server memverifikasi token lewat Supabase (`auth.getUser`), lalu membandingkan kode dengan env var `CODE_PRO_MONTHLY`, `CODE_PRO_YEARLY`, `CODE_TEAM_MONTHLY`, `CODE_TEAM_YEARLY` (yang kosong diabaikan; tidak case-sensitive; spasi awal/akhir diabaikan; timing-safe; jeda 700 ms kalau salah).
-7. Hash SHA-256 kode disimpan di tabel `redemptions`. Kalau kode sudah dipakai akun lain → 409; kalau akun yang sama → boleh (idempoten, masa aktif tidak diperpanjang). Server lalu upsert tabel `subscriptions` dengan service role key.
+7. Hash SHA-256 kode dicatat di tabel `redemptions` per pasangan (kode, akun). Karena kode Lynk.id sama untuk semua pembeli, setiap akun yang login dengan kode valid boleh aktif; akun yang sama tidak mencatat kode yang sama dua kali. Kalau paket akun itu masih aktif dengan plan/periode yang sama, masa aktif tidak diperpanjang (idempoten). Server lalu upsert tabel `subscriptions` dengan service role key.
 8. Paket aktif selama 30 hari (bulanan) atau 365 hari (tahunan), tidak diperpanjang otomatis. Halaman aktivasi membaca status paket dari tabel `subscriptions` milik akun; status itu juga disalin ke localStorage supaya pemindai tahu paket yang aktif. Struk sederhana tersedia di `payment-success.html`.
 
 Tidak ada mode demo dan tidak ada alur aktivasi tanpa kode valid. Kode aktivasi tidak pernah ditulis di repo; hanya di environment variable Vercel.
@@ -96,7 +96,7 @@ Variabel yang kosong diabaikan. Kalau semua kode kosong, `/api/activate` menjawa
 Jalankan `supabase/schema.sql` di Supabase Dashboard → SQL Editor. Isinya:
 
 - `subscriptions` (`user_id` PK → `auth.users`, `plan`, `period`, `activated_at`, `expires_at`) dengan RLS aktif dan policy SELECT hanya untuk baris milik sendiri.
-- `redemptions` (`id`, `code_hash` UNIQUE, `user_id`, `plan`, `period`, `redeemed_at`) dengan RLS aktif tanpa policy pengguna.
+- `redemptions` (`id`, `code_hash`, `user_id`, `plan`, `period`, `redeemed_at`) dengan UNIQUE (`code_hash`, `user_id`), RLS aktif tanpa policy pengguna.
 - Tidak ada policy insert/update/delete untuk pengguna; penulisan hanya dari server memakai service role key.
 - Di Supabase Auth → URL Configuration, tambahkan domain produksi (`https://dedupeguard.vercel.app`) ke **Redirect URLs** supaya magic link kembali ke halaman yang benar.
 
@@ -187,7 +187,7 @@ Atau jalankan satu per satu:
 node --check script.js
 node --test tests/plans.test.cjs     # harga, promo, link Lynk.id, kategori file
 node --test tests/admin-auth.test.cjs  # login admin, token, dan sesi kedaluwarsa
-node --test tests/activate.test.cjs  # /api/activate: wajib token, kode benar/salah, 409 kode akun lain
+node --test tests/activate.test.cjs  # /api/activate: wajib token, kode benar/salah, kode sama boleh untuk banyak akun
 node --test tests/config.test.cjs    # /api/config: hanya URL + anon key, service role tidak bocor
 node tests/validate-dom.cjs          # ID di JS ada di HTML, link antarhalaman tidak rusak
 ```

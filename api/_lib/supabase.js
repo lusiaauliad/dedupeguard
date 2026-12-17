@@ -37,9 +37,11 @@ async function getUser(accessToken) {
   return user && typeof user.id === "string" && user.id ? user : null;
 }
 
-async function findRedemption(codeHash) {
+// Kode Lynk.id sama untuk semua pembeli, jadi tidak boleh dikunci ke satu akun.
+// Kunci uniknya pasangan (code_hash, user_id): satu akun mencatat satu kode sekali saja.
+async function findRedemption(codeHash, userId) {
   const config = getConfig();
-  const url = `${config.url}/rest/v1/redemptions?code_hash=eq.${encodeURIComponent(codeHash)}&select=*`;
+  const url = `${config.url}/rest/v1/redemptions?code_hash=eq.${encodeURIComponent(codeHash)}&user_id=eq.${encodeURIComponent(userId)}&select=*`;
   const response = await fetch(url, { method: "GET", headers: serviceHeaders(config) });
   if (!response.ok) {
     const error = new Error("Gagal membaca data redemption.");

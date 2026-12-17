@@ -27,7 +27,7 @@ DedupeGuard adalah web app untuk mendeteksi file duplikat langsung di browser de
 | `legal.html` | Syarat dan privasi |
 | `plans.js` | Data paket, link Lynk.id (`lynk.{monthly,yearly}`), promo, status langganan, `getLynkUrl` (dipakai bersama) |
 | `api/admin-login.js`, `api/admin-verify.js`, `api/_lib/auth.js` | Login admin di server (termasuk `safeEqual` timing-safe) |
-| `api/activate.js` | POST `/api/activate` `{code}` + header `Authorization: Bearer <access_token>`: verifikasi token lewat Supabase `auth.getUser`, cocokkan kode dengan env `CODE_*` (timing-safe, delay 700 ms kalau salah), simpan hash SHA-256 di `redemptions` (akun lain → 409, akun sama → idempoten), upsert `subscriptions` pakai service role |
+| `api/activate.js` | POST `/api/activate` `{code}` + header `Authorization: Bearer <access_token>`: verifikasi token lewat Supabase `auth.getUser`, cocokkan kode dengan env `CODE_*` (timing-safe, delay 700 ms kalau salah), simpan hash SHA-256 di `redemptions` per (kode, akun) — kode Lynk.id sama untuk semua pembeli, jadi banyak akun boleh memakai kode yang sama; akun sama tidak diperpanjang selama paket aktif — upsert `subscriptions` pakai service role |
 | `api/config.js` | GET `/api/config`: kembalikan `{supabaseUrl, supabaseAnonKey}` saja; service role TIDAK pernah dikirim ke browser |
 | `api/_lib/supabase.js` | Helper server Supabase: `getUser`, `findRedemption`, `insertRedemption`, `getSubscription`, `upsertSubscription` |
 | `.env.example` | Contoh env var `CODE_*`, tanpa rahasia |
