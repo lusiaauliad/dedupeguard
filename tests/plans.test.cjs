@@ -1,4 +1,4 @@
-// Tes perhitungan harga, promo, PPN, dan kategori file.
+// Tes perhitungan harga, promo, dan kategori file (harga final tanpa pajak).
 // Jalankan: node --test tests/plans.test.cjs
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -12,23 +12,24 @@ global.localStorage = {
   removeItem(key) { delete this.data[key]; }
 };
 
-const { PLANS, calculateOrder, formatRupiah, fileCategory } = require(path.join(__dirname, "..", "plans.js"));
+const { PLANS, calculateOrder, formatRupiah, fileCategory, getLynkUrl } = require(path.join(__dirname, "..", "plans.js"));
 
-test("harga Pro bulanan termasuk PPN 11%", () => {
+test("harga Pro bulanan adalah harga final tanpa pajak", () => {
   const order = calculateOrder("pro", "monthly", "");
   assert.equal(order.subtotal, 49000);
-  assert.equal(order.tax, 5390);
-  assert.equal(order.total, 54390);
+  assert.equal(order.total, 49000);
+  assert.equal(order.tax, undefined);
 });
 
 test("tahunan lebih murah 20% dibanding 12 bulan", () => {
   const order = calculateOrder("pro", "yearly", "");
   assert.equal(order.subtotal, 470000);
   assert.equal(order.yearlySaving, 49000 * 12 - 470000);
+  assert.equal(order.total, 470000);
 });
 
 test("kode promo persen dan nominal", () => {
-  assert.equal(calculateOrder("pro", "yearly", "HEMAT20").total, 417360);
+  assert.equal(calculateOrder("pro", "yearly", "HEMAT20").total, 376000);
   assert.equal(calculateOrder("pro", "monthly", "dedupe10").discount, 4900);
   assert.equal(calculateOrder("pro", "monthly", "WELCOME25K").discount, 25000);
 });
@@ -51,6 +52,13 @@ test("format Rupiah", () => {
 test("batas file paket", () => {
   assert.equal(PLANS.free.fileLimit, 25);
   assert.equal(PLANS.pro.fileLimit, Infinity);
+});
+
+test("link Lynk.id hanya Pro bulanan yang tersedia", () => {
+  assert.equal(getLynkUrl("pro", "monthly"), "https://lynk.id/lusiaaulia/qqxr00934ql7");
+  assert.equal(getLynkUrl("pro", "yearly"), "");
+  assert.equal(getLynkUrl("team", "monthly"), "");
+  assert.equal(getLynkUrl("team", "yearly"), "");
 });
 
 test("kategori file dari ekstensi", () => {

@@ -8,6 +8,7 @@ const PLANS = {
     monthly: 0,
     yearly: 0,
     fileLimit: 25,
+    lynk: {},
     features: ["Hingga 25 file per pemindaian", "Deteksi SHA-256", "Riwayat lokal"]
   },
   pro: {
@@ -16,6 +17,11 @@ const PLANS = {
     monthly: 49000,
     yearly: 470000,
     fileLimit: Infinity,
+    // Link Lynk.id per periode. Isi link tahunan di sini kalau produknya sudah tersedia.
+    lynk: {
+      monthly: "https://lynk.id/lusiaaulia/qqxr00934ql7",
+      yearly: ""
+    },
     features: ["File tanpa batas per pemindaian", "Pindai satu folder sekaligus", "Ekspor laporan CSV", "Asisten AI dengan konteks hasil scan"]
   },
   team: {
@@ -24,6 +30,10 @@ const PLANS = {
     monthly: 149000,
     yearly: 1430000,
     fileLimit: Infinity,
+    lynk: {
+      monthly: "",
+      yearly: ""
+    },
     features: ["Semua fitur Pro", "Hingga 5 anggota tim", "Faktur untuk bisnis"]
   }
 };
@@ -34,7 +44,6 @@ const PROMO_CODES = {
   WELCOME25K: { type: "fixed", value: 25000, label: "potongan Rp25.000" }
 };
 
-const TAX_RATE = 0.11; // PPN 11%
 const SUBSCRIPTION_KEY = "dedupeguard_subscription";
 const ORDERS_KEY = "dedupeguard_orders";
 
@@ -105,11 +114,14 @@ function calculateOrder(planId, billing, promoCode) {
       : Math.min(promo.value, subtotal);
   }
 
-  const taxable = subtotal - discount;
-  const tax = Math.round(taxable * TAX_RATE);
-  const total = taxable + tax;
+  const total = Math.max(0, subtotal - discount);
 
-  return { plan, billing, subtotal, yearlySaving, promo, discount, tax, total };
+  return { plan, billing, subtotal, yearlySaving, promo, discount, total };
+}
+
+function getLynkUrl(planId, billing) {
+  const plan = PLANS[planId];
+  return (plan && plan.lynk && plan.lynk[billing]) || "";
 }
 
 // File category helper (shared by scanner and analytics)
@@ -133,5 +145,5 @@ function fileCategory(file) {
 
 // Allow Node.js tests (tests/*.test.cjs) to import these helpers
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { PLANS, PROMO_CODES, TAX_RATE, formatRupiah, calculateOrder, fileCategory };
+  module.exports = { PLANS, PROMO_CODES, formatRupiah, calculateOrder, getLynkUrl, fileCategory };
 }

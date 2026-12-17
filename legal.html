@@ -44,8 +44,7 @@
       <h2>2. Data yang disimpan</h2>
       <ul>
         <li><strong>Riwayat pemindaian</strong> (tanggal, jumlah file, jumlah duplikat, ukuran, dan rincian per tipe file) disimpan di IndexedDB browser kamu. Nama dan isi file tidak ikut disimpan di riwayat.</li>
-        <li><strong>Status paket dan data pesanan</strong> (nama, email, nomor HP, kota, paket, dan total) disimpan di localStorage browser kamu.</li>
-        <li><strong>Nomor kartu, CVC, dan masa berlaku tidak disimpan.</strong> Yang dicatat hanya 4 digit terakhir sebagai label metode bayar.</li>
+        <li><strong>Data aktivasi</strong> (paket, periode, dan tanggal aktif) disimpan di localStorage browser kamu.</li>
         <li>Semua data ini bisa kamu hapus kapan saja lewat tombol Hapus Riwayat atau dengan menghapus data situs di pengaturan browser.</li>
       </ul>
     </section>
@@ -60,8 +59,8 @@
       <ul>
         <li>Paket Gratis bisa dipakai selamanya dengan batas 25 file per pemindaian.</li>
         <li>Paket Pro dan Tim aktif selama periode yang dipilih (1 bulan atau 1 tahun), lalu <strong>berakhir sendiri tanpa perpanjangan otomatis</strong>.</li>
-        <li>PPN 11% ditambahkan di atas harga paket dan ditampilkan terpisah di ringkasan pesanan.</li>
-        <li>Prototipe ini memakai <strong>checkout mode demo</strong>. Tidak ada transaksi sungguhan dan tidak ada dana yang ditarik.</li>
+        <li>Harga yang tertera adalah harga final, tanpa pajak tambahan.</li>
+        <li>Pembayaran diproses oleh <strong>Lynk.id</strong>. Setelah pembayaran berhasil, Lynk.id mengirim kode aktivasi, lalu paket diaktifkan lewat halaman Aktifkan Kode.</li>
       </ul>
     </section>
 

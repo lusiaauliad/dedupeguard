@@ -1,10 +1,10 @@
 {
   "name": "dedupeguard",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Deteksi file duplikat di browser dengan SHA-256",
   "scripts": {
     "dev": "npx --yes serve -l 5500 .",
-    "test": "node --check script.js && node --check checkout.js && node --check analytics.js && node --check payment-success.js && node --check admin.js && node --check admin-auth.js && node --test tests/plans.test.cjs tests/admin-auth.test.cjs tests/checkout-api.test.cjs && node tests/validate-dom.cjs"
+    "test": "node --check script.js && node --check checkout.js && node --check activation.js && node --check analytics.js && node --check payment-success.js && node --check admin.js && node --check admin-auth.js && node --check api/activate.js && node --test tests/plans.test.cjs tests/admin-auth.test.cjs tests/activate.test.cjs && node tests/validate-dom.cjs"
   }
 }

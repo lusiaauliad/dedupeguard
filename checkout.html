@@ -19,221 +19,45 @@
       <span class="logo-icon">D</span>
       DedupeGuard
     </a>
-    <span class="secure-note">🔒 Checkout aman</span>
+    <span class="secure-note">🔒 Pembayaran via Lynk.id</span>
     <a href="index.html#pricing" class="nav-button">← Kembali ke Paket</a>
   </header>
 
-  <div class="demo-banner">
-    Pembayaran QRIS diproses oleh Sumopod. Jika gateway belum diatur di server, checkout berjalan dalam mode demo.
+  <div class="info-banner">
+    Pembayaran diproses oleh Lynk.id. Setelah bayar, kode aktivasi dikirim oleh Lynk.id.
   </div>
 
   <main class="checkout-wrap">
-    <ol class="stepper" id="stepper">
-      <li class="active" data-step="1"><span>1</span> Data Diri</li>
-      <li data-step="2"><span>2</span> Pembayaran</li>
-      <li data-step="3"><span>3</span> Konfirmasi</li>
-    </ol>
-
-    <div class="checkout-grid" id="checkoutGrid">
-      <!-- LEFT: FORM -->
-      <form id="checkoutForm" class="checkout-card" novalidate>
-
-        <!-- STEP 1: DETAILS -->
-        <fieldset class="step-panel active" data-panel="1">
-          <legend>Data Diri</legend>
-
-          <div class="field">
-            <label for="fullName">Nama lengkap</label>
-            <input id="fullName" name="fullName" autocomplete="name" placeholder="Lusia Aulia" required>
-            <small class="error"></small>
-          </div>
-
-          <div class="field">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" autocomplete="email" placeholder="kamu@email.com" required>
-            <small class="error"></small>
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label for="phone">Nomor WhatsApp</label>
-              <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" required>
-              <small class="error"></small>
-            </div>
-            <div class="field">
-              <label for="company">Perusahaan <span class="optional">(opsional)</span></label>
-              <input id="company" name="company" autocomplete="organization" placeholder="Nama perusahaan">
-              <small class="error"></small>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="city">Kota</label>
-            <input id="city" name="city" autocomplete="address-level2" placeholder="Semarang" required>
-            <small class="error"></small>
-          </div>
-
-          <button type="button" class="primary-button full" id="toPayment">Lanjut ke Pembayaran →</button>
-        </fieldset>
-
-        <!-- STEP 2: PAYMENT -->
-        <fieldset class="step-panel" data-panel="2">
-          <legend>Metode Pembayaran</legend>
-
-          <div class="pay-methods" role="radiogroup" aria-label="Metode pembayaran">
-            <label class="pay-option">
-              <input type="radio" name="method" value="qris" checked>
-              <span><strong>QRIS</strong><small>Scan dengan e-wallet atau m-banking apa pun</small></span>
-            </label>
-            <label class="pay-option">
-              <input type="radio" name="method" value="va">
-              <span><strong>Virtual Account</strong><small>Transfer bank</small></span>
-            </label>
-            <label class="pay-option">
-              <input type="radio" name="method" value="ewallet">
-              <span><strong>E-Wallet</strong><small>Bayar dari aplikasi e-wallet</small></span>
-            </label>
-            <label class="pay-option">
-              <input type="radio" name="method" value="card">
-              <span><strong>Kartu Kredit / Debit</strong><small>Visa, Mastercard, JCB</small></span>
-            </label>
-          </div>
-
-          <!-- QRIS -->
-          <div class="method-panel active" data-method="qris">
-            <div class="qris-box">
-              <canvas id="qrisCanvas" width="180" height="180" aria-label="Kode QR demo"></canvas>
-              <div>
-                <strong>Scan untuk bayar</strong>
-                <p>Buka aplikasi e-wallet atau mobile banking, lalu scan kode ini. Nominal terisi otomatis. (QR demo, tidak bisa dibayar sungguhan.)</p>
-                <p class="qris-amount">Nominal: <span id="qrisAmount">Rp0</span></p>
-                <small>Kode berlaku <span id="qrisTimer">15:00</span></small>
-              </div>
-            </div>
-          </div>
-
-          <!-- VIRTUAL ACCOUNT -->
-          <div class="method-panel" data-method="va">
-            <div class="field">
-              <label for="bank">Pilih bank</label>
-              <select id="bank" name="bank">
-                <option value="BCA">BCA</option>
-                <option value="BNI">BNI</option>
-                <option value="BRI">BRI</option>
-                <option value="Mandiri">Mandiri</option>
-                <option value="Permata">Permata</option>
-              </select>
-            </div>
-            <div class="va-box">
-              <small>Nomor virtual account</small>
-              <div class="va-number">
-                <strong id="vaNumber">-</strong>
-                <button type="button" class="text-button" id="copyVa">Salin</button>
-              </div>
-              <small>Transfer sesuai total tagihan sebelum batas waktu.</small>
-            </div>
-          </div>
-
-          <!-- E-WALLET -->
-          <div class="method-panel" data-method="ewallet">
-            <div class="wallet-grid" role="radiogroup" aria-label="E-wallet">
-              <label><input type="radio" name="wallet" value="GoPay" checked><span>GoPay</span></label>
-              <label><input type="radio" name="wallet" value="OVO"><span>OVO</span></label>
-              <label><input type="radio" name="wallet" value="DANA"><span>DANA</span></label>
-              <label><input type="radio" name="wallet" value="ShopeePay"><span>ShopeePay</span></label>
-            </div>
-            <div class="field">
-              <label for="walletPhone">Nomor HP e-wallet</label>
-              <input id="walletPhone" name="walletPhone" type="tel" placeholder="08xxxxxxxxxx">
-              <small class="error"></small>
-            </div>
-          </div>
-
-          <!-- CARD -->
-          <div class="method-panel" data-method="card">
-            <div class="field">
-              <label for="cardName">Nama di kartu</label>
-              <input id="cardName" name="cardName" autocomplete="cc-name" placeholder="LUSIA AULIA">
-              <small class="error"></small>
-            </div>
-            <div class="field">
-              <label for="cardNumber">Nomor kartu <span class="card-brand" id="cardBrand"></span></label>
-              <input id="cardNumber" name="cardNumber" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="23">
-              <small class="error"></small>
-            </div>
-            <div class="field-row">
-              <div class="field">
-                <label for="cardExpiry">Berlaku sampai</label>
-                <input id="cardExpiry" name="cardExpiry" inputmode="numeric" autocomplete="cc-exp" placeholder="BB/TT" maxlength="5">
-                <small class="error"></small>
-              </div>
-              <div class="field">
-                <label for="cardCvc">CVC</label>
-                <input id="cardCvc" name="cardCvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4">
-                <small class="error"></small>
-              </div>
-            </div>
-            <small class="hint">Kartu uji: 4242 4242 4242 4242, tanggal apa saja di masa depan, CVC 3 digit bebas.</small>
-          </div>
-
-          <label class="check">
-            <input type="checkbox" id="agree">
-            <span>Saya setuju dengan <a href="legal.html" target="_blank">Syarat dan Kebijakan Privasi</a>. Paket tidak diperpanjang otomatis.</span>
-          </label>
-          <small class="error" id="agreeError"></small>
-
-          <div class="step-buttons">
-            <button type="button" class="secondary-button" id="backToDetails">← Kembali</button>
-            <button type="submit" class="primary-button" id="payButton">Bayar Rp0</button>
-          </div>
-        </fieldset>
-      </form>
-
-      <!-- RIGHT: ORDER SUMMARY -->
-      <aside class="checkout-card summary-card" id="summaryCard">
-        <h3>Ringkasan Pesanan</h3>
-
-        <div class="plan-picker" role="radiogroup" aria-label="Paket">
-          <label><input type="radio" name="plan" value="pro"><span>Pro</span></label>
-          <label><input type="radio" name="plan" value="team"><span>Tim</span></label>
-        </div>
-
-        <div class="billing-toggle small" role="group" aria-label="Periode tagihan">
-          <button type="button" class="billing-option" data-billing="monthly">Bulanan</button>
-          <button type="button" class="billing-option" data-billing="yearly">Tahunan <em>-20%</em></button>
-        </div>
+    <div class="checkout-grid single">
+      <section class="checkout-card">
+        <h2>Ringkasan Paket</h2>
+        <p class="price-desc" id="checkoutDesc">Paket DedupeGuard.</p>
 
         <ul class="summary-features" id="summaryFeatures"></ul>
 
-        <div class="promo">
-          <input id="promoInput" placeholder="Kode promo" aria-label="Kode promo">
-          <button type="button" class="secondary-button small" id="applyPromo">Pakai</button>
-        </div>
-        <small class="promo-msg" id="promoMsg">Coba HEMAT20, DEDUPE10, atau WELCOME25K</small>
-
         <dl class="summary-lines">
-          <div><dt id="lineLabel">Pro · Bulanan</dt><dd id="lineSubtotal">Rp0</dd></div>
-          <div class="discount" id="discountLine" hidden><dt id="discountLabel">Promo</dt><dd id="lineDiscount">-Rp0</dd></div>
-          <div><dt>PPN 11%</dt><dd id="lineTax">Rp0</dd></div>
-          <div class="total"><dt>Total</dt><dd id="lineTotal">Rp0</dd></div>
+          <div><dt>Paket</dt><dd id="summaryPlan">Pro</dd></div>
+          <div><dt>Periode</dt><dd id="summaryBilling">Bulanan</dd></div>
+          <div class="total"><dt>Total</dt><dd id="summaryTotal">Rp49.000</dd></div>
         </dl>
-        <small class="saving" id="savingNote"></small>
-        <small class="renew" id="renewNote"></small>
-      </aside>
+        <small class="renew">Tidak diperpanjang otomatis.</small>
 
+        <div class="step-buttons">
+          <a href="https://lynk.id/lusiaaulia/qqxr00934ql7" target="_blank" rel="noopener" class="primary-button full" id="payLynk">Bayar di Lynk.id</a>
+          <button type="button" class="secondary-button full disabled" id="payUnavailable" aria-disabled="true" hidden>Segera hadir</button>
+        </div>
+
+        <div class="receipt-note">
+          <h3>Cara aktivasi</h3>
+          <ol>
+            <li>Klik <strong>Bayar di Lynk.id</strong> lalu selesaikan pembayaran di halaman Lynk.id.</li>
+            <li>Setelah pembayaran berhasil, Lynk.id mengirim <strong>kode aktivasi</strong>.</li>
+            <li>Buka halaman <a href="activation.html">Aktifkan Kode</a>, masukkan kode itu, dan paket langsung aktif di browser ini.</li>
+          </ol>
+        </div>
+      </section>
     </div>
   </main>
-
-  <!-- PROCESSING OVERLAY -->
-  <div class="overlay" id="processing" hidden>
-    <div class="overlay-box">
-      <div class="spinner"></div>
-      <strong id="processingText">Memproses pembayaran...</strong>
-      <small>Jangan tutup halaman ini.</small>
-    </div>
-  </div>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="plans.js"></script>
   <script src="checkout.js"></script>

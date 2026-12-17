@@ -650,10 +650,29 @@ function renderPricing() {
       cta.classList.remove("disabled");
       cta.removeAttribute("aria-disabled");
     } else {
-      cta.textContent = id === "pro" ? "Upgrade ke Pro" : "Pilih Tim";
+      const lynkUrl = getLynkUrl(id, billing);
       cta.classList.remove("disabled");
       cta.removeAttribute("aria-disabled");
-      cta.setAttribute("href", `checkout.html?plan=${id}&billing=${billing}`);
+
+      if (lynkUrl) {
+        cta.textContent = id === "pro" ? "Upgrade ke Pro" : "Pilih Tim";
+        if (cta.tagName === "A") {
+          cta.setAttribute("href", lynkUrl);
+          cta.setAttribute("target", "_blank");
+          cta.setAttribute("rel", "noopener");
+        } else {
+          cta.dataset.href = lynkUrl;
+        }
+      } else {
+        cta.textContent = "Segera hadir";
+        cta.classList.add("disabled");
+        cta.setAttribute("aria-disabled", "true");
+        if (cta.tagName === "A") {
+          cta.removeAttribute("href");
+          cta.removeAttribute("target");
+          cta.removeAttribute("rel");
+        }
+      }
     }
   });
 

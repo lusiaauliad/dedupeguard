@@ -40,7 +40,7 @@ Dengan `cleanUrls` di `vercel.json`, rute bisa dibuka tanpa `.html` (misalnya `/
 - **Riwayat pemindaian:** tersimpan di IndexedDB, termasuk rincian per tipe file.
 - **Ekspor CSV (Pro):** laporan lengkap berisi nama file, ukuran, status, file asli, dan hash.
 - **Asisten AI:** terhubung ke Ollama lokal (`llama3.2:1b`) dengan indikator online/offline. Kalau Ollama tidak berjalan, otomatis memakai rekomendasi bawaan.
-- **Checkout dengan payment gateway Sumopod (QRIS, Sandbox):** tombol Bayar memanggil `/api/checkout`, harga dihitung di server (`plans.js`: paket, promo, PPN 11%), lalu browser diarahkan ke tautan pembayaran QRIS Sumopod. Status dicek ulang di `/payment-success` lewat `/api/payment-status`, dan paket baru aktif setelah status `paid`. Kalau `SUMOPOD_API_KEY` belum diatur, checkout otomatis memakai mode demo (QRIS, Virtual Account, E-Wallet, kartu uji). Kode promo, validasi form, dan struk cetak/PDF tetap ada.
+- **Pembayaran Lynk.id + aktivasi kode:** tombol **Upgrade ke Pro** (bulanan) membuka produk Lynk.id (Rp49.000, harga final tanpa pajak). Setelah membayar, Lynk.id mengirim kode aktivasi; pembeli memasukkan kode itu di halaman **Aktifkan Kode** (`activation.html`). Server memeriksa kode lewat `POST /api/activate` terhadap env var `CODE_*` (perbandingan timing-safe, jeda 700 ms kalau salah), lalu paket aktif di browser selama 30 hari (bulanan) atau 365 hari (tahunan), tanpa perpanjangan otomatis. Pro tahunan dan paket Tim masih **Segera hadir**; tinggal mengisi link Lynk.id di `plans.js`.
 - **Dashboard analytics dengan login admin** (mengikuti gaya dashboard admin Miss Matcha): KPI, grafik Harian/Mingguan/Bulanan, analitik pemindaian, penjualan, daftar pesanan, dan ekspor CSV. Tombol **Muat data demo** mengisi contoh data untuk presentasi.
 - **Responsif dan PWA:** tampilan HP dengan menu ☰, serta manifest supaya bisa dipasang di layar utama.
 
@@ -56,29 +56,31 @@ Dengan `cleanUrls` di `vercel.json`, rute bisa dibuka tanpa `.html` (misalnya `/
 | Anggota | 1 | 1 | Hingga 5 |
 | Perpanjangan | - | Tidak otomatis | Tidak otomatis |
 
-Harga belum termasuk PPN 11%. Kode promo untuk demo: `HEMAT20` (diskon 20%), `DEDUPE10` (diskon 10%), `WELCOME25K` (potongan Rp25.000).
+Harga yang tertera adalah harga final (tanpa pajak tambahan). Kode promo yang masih ada di `plans.js`: `HEMAT20` (diskon 20%), `DEDUPE10` (diskon 10%), `WELCOME25K` (potongan Rp25.000).
 
-Checkout memakai **payment gateway Sumopod** dengan metode QRIS. Alur resmi:
+### Alur pembayaran Lynk.id
 
-1. `checkout.js` mengirim `plan`, `billing`, `promoCode`, dan data pembeli ke `POST /api/checkout`.
-2. Server menghitung harga dengan `calculateOrder` dari `plans.js` (promo + PPN 11%). Nilai `amount` dari browser diabaikan.
-3. Server membuat pembayaran QRIS ke Sumopod (`POST /payments`) dan mengembalikan `paymentLinkUrl`. Browser diarahkan ke tautan itu.
-4. Setelah pembeli kembali ke `/payment-success?order_id=...`, halaman memverifikasi ke `GET /api/payment-status?order_id=...`. Paket Pro/Tim baru aktif di `localStorage` dan order baru tercatat di dashboard analytics kalau status sudah `paid`. Kalau belum, tampil **Menunggu pembayaran** dengan tombol **Cek ulang pembayaran**.
+1. Di landing page, tombol **Upgrade ke Pro** (periode bulanan) membuka produk Lynk.id: https://lynk.id/lusiaaulia/qqxr00934ql7. Pro tahunan dan paket Tim tampil **Segera hadir** (nonaktif) sampai link Lynk.id diisi di `plans.js` (`PLANS.pro.lynk.yearly`, `PLANS.team.lynk.*`).
+2. `checkout.html` hanya ringkasan paket + tombol **Bayar di Lynk.id** + langkah aktivasi.
+3. Setelah pembayaran berhasil, Lynk.id mengirim kode aktivasi ke pembeli.
+4. Pembeli membuka `activation.html` (**Aktifkan Kode**) dan memasukkan kode. Browser mengirim `POST /api/activate` dengan `{ code }`.
+5. Server membandingkan kode dengan env var `CODE_PRO_MONTHLY`, `CODE_PRO_YEARLY`, `CODE_TEAM_MONTHLY`, `CODE_TEAM_YEARLY` (yang kosong diabaikan; tidak case-sensitive; spasi awal/akhir diabaikan; timing-safe; jeda 700 ms kalau salah). Kalau cocok, server mengembalikan `plan` dan `billing`.
+6. Paket aktif di localStorage browser itu: bulanan 30 hari, tahunan 365 hari, tidak diperpanjang otomatis. Struk sederhana tersedia di `payment-success.html`.
 
-Kalau `SUMOPOD_API_KEY` belum diatur, `/api/checkout` menjawab 503 dan checkout otomatis memakai **mode demo** yang lama: tidak ada pembayaran sungguhan dan nomor kartu tidak disimpan. Kartu uji `4242 4242 4242 4242` berhasil, `4000 0000 0000 0002` ditolak.
+Tidak ada mode demo dan tidak ada alur aktivasi tanpa kode valid. Kode aktivasi tidak pernah ditulis di repo; hanya di environment variable Vercel.
 
-### Environment variable pembayaran
+### Environment variable aktivasi
 
 Salin `.env.example` menjadi `.env` untuk pengembangan lokal (file `.env` sudah di-ignore dan tidak boleh di-commit). Di Vercel: **Project → Settings → Environment Variables**, lalu **Redeploy**.
 
-| Variabel | Wajib | Default | Fungsi |
-| --- | --- | --- | --- |
-| `SUMOPOD_API_KEY` | ya, untuk pembayaran sungguhan | - | API key Sumopod, dikirim lewat header `X-Api-Key`. Kosong = mode demo. |
-| `SUMOPOD_BASE_URL` | tidak | `https://api-pay-sandbox.sumopod.com/api/v1` | Base URL API Sumopod. |
-| `SUMOPOD_MODE` | tidak | `sandbox` | `sandbox` atau `live`. |
-| `SITE_URL` | tidak | host permintaan | Origin publik untuk `success_return_url` dan `cancel_return_url`. |
+| Variabel | Wajib | Fungsi |
+| --- | --- | --- |
+| `CODE_PRO_MONTHLY` | untuk Pro bulanan | Kode aktivasi paket Pro bulanan (30 hari). |
+| `CODE_PRO_YEARLY` | opsional | Kode aktivasi paket Pro tahunan (365 hari). |
+| `CODE_TEAM_MONTHLY` | opsional | Kode aktivasi paket Tim bulanan. |
+| `CODE_TEAM_YEARLY` | opsional | Kode aktivasi paket Tim tahunan. |
 
-`success_return_url` diarahkan ke `/payment-success.html?order_id=...` dan `cancel_return_url` ke `/checkout.html`. Jangan pernah menaruh API key di kode, README, atau commit.
+Variabel yang kosong diabaikan. Kalau semua kosong, `/api/activate` menjawab 503.
 
 ## Akses langsung (production)
 
@@ -165,9 +167,9 @@ Atau jalankan satu per satu:
 
 ```bash
 node --check script.js
-node --test tests/plans.test.cjs     # harga, promo, PPN, kategori file
+node --test tests/plans.test.cjs     # harga, promo, link Lynk.id, kategori file
 node --test tests/admin-auth.test.cjs  # login admin, token, dan sesi kedaluwarsa
-node --test tests/checkout-api.test.cjs  # /api/checkout dan /api/payment-status (mock fetch)
+node --test tests/activate.test.cjs  # /api/activate: kode benar, salah, kosong, env kosong
 node tests/validate-dom.cjs          # ID di JS ada di HTML, link antarhalaman tidak rusak
 ```
 
@@ -176,8 +178,9 @@ node tests/validate-dom.cjs          # ID di JS ada di HTML, link antarhalaman t
 ```
 dedupeguard/
 ├── index.html              # Landing page dan pemindai
-├── checkout.html           # Checkout 3 langkah
-├── payment-success.html    # Struk dan konfirmasi pembayaran
+├── checkout.html           # Ringkasan paket + tombol Bayar di Lynk.id
+├── activation.html         # Halaman Aktifkan Kode
+├── payment-success.html    # Struk dan konfirmasi aktivasi
 ├── legal.html              # Syarat dan kebijakan privasi
 ├── admin.html              # Login admin, tidak ditautkan di navbar
 ├── analytics.html          # Dashboard analytics, wajib login admin
@@ -185,9 +188,10 @@ dedupeguard/
 ├── checkout.css            # Gaya checkout dan struk
 ├── analytics.css           # Gaya dashboard
 ├── admin.css               # Gaya halaman login admin
-├── plans.js                # Data paket, promo, PPN, dan status langganan (dipakai bersama)
+├── plans.js                # Data paket, link Lynk.id, promo, dan status langganan (dipakai bersama)
 ├── script.js               # Pemindai, riwayat, harga, dan asisten AI
-├── checkout.js             # Alur checkout sisi klien
+├── checkout.js             # Ringkasan paket dan tombol Lynk.id
+├── activation.js           # Kirim kode ke /api/activate lalu aktifkan paket
 ├── payment-success.js      # Menampilkan struk dari data pesanan
 ├── analytics.js            # Grafik, KPI, data demo, dan ekspor CSV
 ├── admin.js                # Logika form login admin
@@ -197,17 +201,15 @@ dedupeguard/
 ├── vercel.json             # cleanUrls dan rewrite /dedupeguard
 ├── package.json            # npm run dev dan npm test
 ├── api/
-│   ├── checkout.js         # POST /api/checkout (harga server + Sumopod QRIS)
-│   ├── payment-status.js   # GET /api/payment-status?order_id=
+│   ├── activate.js         # POST /api/activate (verifikasi kode aktivasi)
 │   ├── admin-login.js      # POST /api/admin-login
 │   ├── admin-verify.js     # GET /api/admin-verify
 │   └── _lib/
-│       ├── auth.js         # Token dan pengecekan password
-│       └── sumopod.js      # Konfigurasi dan request ke API Sumopod
+│       └── auth.js         # Token, pengecekan password, dan safeEqual
 ├── tests/
 │   ├── plans.test.cjs
 │   ├── admin-auth.test.cjs
-│   ├── checkout-api.test.cjs
+│   ├── activate.test.cjs
 │   └── validate-dom.cjs
 ├── .env.example            # Contoh environment variable, tanpa rahasia
 └── .vscode/                # Rekomendasi ekstensi, pengaturan, dan konfigurasi debug
@@ -216,8 +218,8 @@ dedupeguard/
 ## Data dan privasi
 
 - Isi file tidak pernah diunggah. Hashing dilakukan di browser.
-- Riwayat pemindaian disimpan di **IndexedDB**, sedangkan pesanan dan status paket di **localStorage**, pada browser yang sama.
-- Nomor kartu, CVC, dan masa berlaku tidak disimpan.
+- Riwayat pemindaian disimpan di **IndexedDB**, sedangkan status paket dan data aktivasi di **localStorage**, pada browser yang sama.
+- Pembayaran diproses sepenuhnya oleh Lynk.id; DedupeGuard tidak menyimpan data kartu atau data pembayaran.
 - Menghapus data browser akan menghapus riwayat, pesanan, dan status paket.
 
 ---

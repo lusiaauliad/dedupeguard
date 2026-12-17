@@ -299,7 +299,7 @@ function groupSum(items, keyFn, valueFn) {
 // ---------- METRICS ----------
 
 const paidOrders = () => state.orders.filter(o => o.status === "paid");
-const netOf = order => order.total - order.tax;
+const netOf = order => order.total;
 
 function mrr() {
   const now = new Date();
@@ -440,15 +440,12 @@ function renderScans() {
 function renderSales() {
   const paid = paidOrders();
   const gross = paid.reduce((s, o) => s + o.total, 0);
-  const tax = paid.reduce((s, o) => s + o.tax, 0);
 
   $("#rGross").textContent = formatRupiah(gross);
-  $("#rNet").textContent = formatRupiah(gross - tax);
-  $("#rTax").textContent = formatRupiah(tax);
   $("#rDiscount").textContent = formatRupiah(paid.reduce((s, o) => s + (o.discount || 0), 0));
   $("#rMrr").textContent = formatRupiah(mrr());
 
-  $("#salesChartLabel").textContent = `Pendapatan kotor · ${periodLabel()}`;
+  $("#salesChartLabel").textContent = `Pendapatan · ${periodLabel()}`;
   renderBarChart($("#salesChart"),
     seriesFor(paid, items => items.reduce((s, o) => s + o.total, 0)),
     { format: formatRupiah, short: shortRupiah });
@@ -498,19 +495,16 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 $("#exportOrders").addEventListener("click", () => {
   downloadCsv(`dedupeguard-pesanan-${today()}.csv`, [
-    ["ID Pesanan", "Tanggal", "Nama", "Email", "No HP", "Kota", "Perusahaan", "Paket", "Periode", "Pembayaran", "Promo", "Subtotal", "Diskon", "PPN", "Total", "Status"],
-    ...filteredOrders().map(o => [o.orderId, o.date, o.name, o.email, o.phone, o.city, o.company, o.plan, o.billing, o.methodLabel, o.promoCode, o.subtotal, o.discount, o.tax, o.total, o.status])
+    ["ID Pesanan", "Tanggal", "Nama", "Email", "No HP", "Kota", "Perusahaan", "Paket", "Periode", "Pembayaran", "Promo", "Subtotal", "Diskon", "Total", "Status"],
+    ...filteredOrders().map(o => [o.orderId, o.date, o.name, o.email, o.phone, o.city, o.company, o.plan, o.billing, o.methodLabel, o.promoCode, o.subtotal, o.discount, o.total, o.status])
   ]);
 });
 
 $("#exportSales").addEventListener("click", () => {
   const series = seriesFor(paidOrders(), items => items.reduce((s, o) => s + o.total, 0));
   downloadCsv(`dedupeguard-penjualan-${state.period}-${today()}.csv`, [
-    ["Periode", "Pesanan", "Pendapatan kotor", "PPN", "Pendapatan bersih"],
-    ...series.map(p => {
-      const tax = p.items.reduce((s, o) => s + o.tax, 0);
-      return [p.label, p.items.length, p.value, tax, p.value - tax];
-    })
+    ["Periode", "Pesanan", "Pendapatan"],
+    ...series.map(p => [p.label, p.items.length, p.value])
   ]);
 });
 
@@ -564,7 +558,6 @@ async function loadDemoData() {
       promoCode: calc.promo ? promo : "",
       subtotal: calc.subtotal,
       discount: calc.discount,
-      tax: calc.tax,
       total: calc.total,
       status: "paid",
       demo: true

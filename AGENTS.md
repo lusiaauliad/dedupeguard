@@ -17,17 +17,16 @@ DedupeGuard adalah web app untuk mendeteksi file duplikat langsung di browser de
 | File | Fungsi |
 | --- | --- |
 | `index.html`, `script.js`, `style.css` | Landing page, pemindai file, riwayat, harga, asisten AI |
-| `checkout.html`, `checkout.js`, `checkout.css` | Checkout 3 langkah: panggil `/api/checkout` lalu redirect ke Sumopod QRIS, fallback mode demo kalau 503 |
-| `payment-success.html`, `payment-success.js` | Struk pembayaran; verifikasi status ke `/api/payment-status` sebelum mengaktifkan paket |
+| `checkout.html`, `checkout.js`, `checkout.css` | Ringkasan paket + tombol **Bayar di Lynk.id** + langkah aktivasi |
+| `activation.html`, `activation.js` | Halaman **Aktifkan Kode**: kirim kode ke `/api/activate`, lalu aktifkan paket di browser (30/365 hari) |
+| `payment-success.html`, `payment-success.js` | Struk aktivasi dari data pesanan lokal |
 | `admin.html`, `admin.js`, `admin-auth.js`, `admin.css` | Login admin |
 | `analytics.html`, `analytics.js`, `analytics.css` | Dashboard analytics (wajib login admin) |
 | `legal.html` | Syarat dan privasi |
-| `plans.js` | Data paket, promo, PPN 11%, status langganan (dipakai bersama) |
-| `api/admin-login.js`, `api/admin-verify.js`, `api/_lib/auth.js` | Login admin di server |
-| `api/checkout.js` | POST `/api/checkout`: harga dihitung server via `calculateOrder` (plans.js), buat payment QRIS Sumopod, balikin `paymentLinkUrl` |
-| `api/payment-status.js` | GET `/api/payment-status?order_id=`: cek status pembayaran ke Sumopod |
-| `api/_lib/sumopod.js` | Konfigurasi dan request ke API Sumopod (header `X-Api-Key`) |
-| `.env.example` | Contoh env var pembayaran, tanpa rahasia |
+| `plans.js` | Data paket, link Lynk.id (`lynk.{monthly,yearly}`), promo, status langganan, `getLynkUrl` (dipakai bersama) |
+| `api/admin-login.js`, `api/admin-verify.js`, `api/_lib/auth.js` | Login admin di server (termasuk `safeEqual` timing-safe) |
+| `api/activate.js` | POST `/api/activate` `{code}`: cocokkan dengan env `CODE_*` (timing-safe, delay 700 ms kalau salah), balikin `plan` dan `billing` |
+| `.env.example` | Contoh env var `CODE_*`, tanpa rahasia |
 | `tests/` | Tes otomatis |
 | `vercel.json` | cleanUrls, rewrite, header |
 
@@ -37,8 +36,8 @@ DedupeGuard adalah web app untuk mendeteksi file duplikat langsung di browser de
 2. **Jalankan tes sebelum commit:** `npm test`. Jangan commit kalau ada tes yang gagal. Perbaiki dulu.
 3. **Setiap selesai satu progres:** commit dengan pesan yang jelas, lalu `git push` ke `main` di repo utama. Vercel akan deploy otomatis dalam sekitar 1 menit.
 4. **Cek hasil deploy:** setelah push, buka https://dedupeguard.vercel.app dan pastikan perubahannya sudah muncul.
-5. **Jangan commit rahasia:** token, password, file `.env`, atau folder `.vercel/`. Jangan pernah menulis API key Sumopod di kode, README, atau commit.
-6. **Pembayaran Sumopod:** env var `SUMOPOD_API_KEY` (wajib untuk pembayaran), `SUMOPOD_BASE_URL` (default `https://api-pay-sandbox.sumopod.com/api/v1`), `SUMOPOD_MODE` (default `sandbox`). Harga selalu dihitung di server dengan `calculateOrder` dari `plans.js`; jangan percaya `amount` dari browser. Kalau `SUMOPOD_API_KEY` kosong, `/api/checkout` harus menjawab 503 dan checkout jatuh ke mode demo. Paket dan order analytics hanya boleh aktif setelah status `paid` dari `/api/payment-status`.
+5. **Jangan commit rahasia:** token, password, file `.env`, atau folder `.vercel/`. Jangan pernah menulis kode aktivasi asli di kode, README, atau commit.
+6. **Pembayaran Lynk.id:** satu-satunya produk aktif adalah Pro bulanan (`https://lynk.id/lusiaaulia/qqxr00934ql7`). Link per periode disimpan di `plans.js` (`PLANS.<id>.lynk`); kosong berarti tombol "Segera hadir" nonaktif. Harga final tanpa pajak. Aktivasi hanya lewat `POST /api/activate` dengan kode yang cocok dengan env `CODE_PRO_MONTHLY`, `CODE_PRO_YEARLY`, `CODE_TEAM_MONTHLY`, `CODE_TEAM_YEARLY` (kosong diabaikan, timing-safe, delay 700 ms kalau salah, trim + case-insensitive). Tidak boleh ada cara aktivasi tanpa kode valid (tidak ada mode demo atau sandbox).
 7. **Jangan ubah tanpa diminta:** tulisan footer "Dibuat oleh Lusia Aulia", akun admin, dan struktur halaman yang sudah ada.
 8. **Halaman admin tidak ditautkan di website.** Admin dibuka langsung lewat `/admin`.
 
@@ -66,7 +65,7 @@ Kalau `git status --porcelain | grep -v "dedupeguard/"` menampilkan sesuatu, **b
 
 ```bash
 npm run dev     # http://localhost:5500
-npm test        # cek sintaks, tes harga/promo/PPN, tes login admin, tes api checkout/payment-status, validasi halaman
+npm test        # cek sintaks, tes harga/promo, tes login admin, tes /api/activate, validasi halaman
 ```
 
 Akun admin bawaan: username `dedupeadmin`, password `dedupeadmin`.

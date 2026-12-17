@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aktifkan Kode | DedupeGuard</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="checkout.css">
+  <!-- Vercel Web Analytics (aktif setelah Analytics di-enable di dashboard Vercel) -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="checkout-page">
+
+  <header class="navbar">
+    <a href="index.html" class="logo">
+      <span class="logo-icon">D</span>
+      DedupeGuard
+    </a>
+    <a href="index.html#pricing" class="nav-button">← Kembali ke Paket</a>
+  </header>
+
+  <main class="checkout-wrap">
+    <div class="checkout-grid single">
+      <section class="checkout-card" id="activateCard">
+        <h2>Aktifkan Kode</h2>
+        <p class="price-desc">Masukkan kode aktivasi yang kamu terima dari Lynk.id setelah pembayaran.</p>
+
+        <form id="activateForm" novalidate>
+          <div class="field">
+            <label for="activationCode">Kode aktivasi</label>
+            <input id="activationCode" name="code" autocomplete="off" placeholder="DG-XXXX-XXXX" required>
+          </div>
+          <small class="error" id="activateMessage" role="alert"></small>
+          <div class="step-buttons">
+            <button type="submit" class="primary-button full" id="activateButton">Aktifkan Paket</button>
+          </div>
+        </form>
+
+        <p class="receipt-note">
+          Paket aktif di browser ini selama 30 hari (bulanan) atau 365 hari (tahunan) sejak kode diaktifkan.
+          Tidak diperpanjang otomatis. Belum punya kode? <a href="checkout.html?plan=pro&billing=monthly">Lihat paket Pro</a>.
+        </p>
+      </section>
+
+      <section class="checkout-card success-card" id="activationSuccess" hidden>
+        <div class="success-icon">✓</div>
+        <h2>Paket Aktif!</h2>
+        <p id="activationSummary">Paket kamu sudah aktif di browser ini.</p>
+        <div class="step-buttons center">
+          <a href="payment-success.html" class="secondary-button" id="receiptLink">Lihat Struk</a>
+          <a href="index.html#scanner" class="primary-button">Mulai Memindai →</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="plans.js"></script>
+  <script src="activation.js"></script>
+</body>
+</html>

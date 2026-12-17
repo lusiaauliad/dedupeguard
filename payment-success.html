@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <title>Pembayaran Berhasil | DedupeGuard</title>
+  <title>Struk Pembayaran | DedupeGuard</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="checkout.css">
@@ -22,39 +22,28 @@
     <a href="index.html#scanner" class="nav-button">Ke Pemindai →</a>
   </header>
 
-  <div class="demo-banner" id="modeBanner">
-    Pembayaran QRIS diproses oleh Sumopod. Jika gateway belum diatur, halaman ini berjalan dalam mode demo.
-  </div>
-
   <main class="checkout-wrap">
     <ol class="stepper">
-      <li class="done"><span>1</span> Data Diri</li>
-      <li class="done"><span>2</span> Pembayaran</li>
-      <li class="done active"><span>3</span> Konfirmasi</li>
+      <li class="done"><span>1</span> Bayar di Lynk.id</li>
+      <li class="done"><span>2</span> Aktivasi Kode</li>
+      <li class="done active"><span>3</span> Struk</li>
     </ol>
 
     <div class="checkout-grid single">
       <section class="checkout-card success-card" id="successCard">
         <div class="success-icon">✓</div>
-        <h2>Pembayaran Berhasil!</h2>
-        <p>Paket <strong id="successPlan">Pro</strong> kamu sudah aktif. Struk dikirim ke <strong id="successEmail">-</strong>.</p>
+        <h2>Paket Aktif!</h2>
+        <p>Paket <strong id="successPlan">Pro</strong> kamu sudah aktif di browser ini.</p>
 
         <div class="receipt" id="receipt"></div>
+
+        <p class="receipt-note">
+          Pembayaran diproses oleh Lynk.id. Paket aktif lewat kode aktivasi dan tidak diperpanjang otomatis.
+        </p>
 
         <div class="step-buttons center">
           <button type="button" class="secondary-button" id="printReceipt">🖨 Cetak / Simpan PDF</button>
           <a href="index.html#scanner" class="primary-button" id="goScan">Mulai Memindai →</a>
-        </div>
-      </section>
-
-      <section class="checkout-card success-card" id="pendingCard" hidden>
-        <div class="success-icon warn">!</div>
-        <h2>Menunggu pembayaran</h2>
-        <p>Pesanan <strong id="pendingOrder">-</strong> sebesar <strong id="pendingTotal">-</strong> belum dikonfirmasi Sumopod. Selesaikan pembayaran QRIS, lalu tekan cek ulang.</p>
-        <p class="receipt-note" id="pendingStatus">Status belum diperiksa.</p>
-        <div class="step-buttons center">
-          <button type="button" class="primary-button" id="recheckPayment">Cek ulang pembayaran</button>
-          <a href="checkout.html" class="secondary-button">Kembali ke Checkout</a>
         </div>
       </section>
 
@@ -63,7 +52,8 @@
         <h2>Pesanan tidak ditemukan</h2>
         <p>Data pesanan ini tidak ada di browser ini. Mungkin kamu membukanya dari perangkat lain atau data browser sudah dihapus.</p>
         <div class="step-buttons center">
-          <a href="index.html#pricing" class="primary-button">Lihat Paket</a>
+          <a href="activation.html" class="primary-button">Aktifkan Kode</a>
+          <a href="index.html#pricing" class="secondary-button">Lihat Paket</a>
         </div>
       </section>
     </div>

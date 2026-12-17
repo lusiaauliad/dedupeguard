@@ -7,12 +7,13 @@ const root = path.join(__dirname, "..");
 const pairs = [
   ["index.html", ["script.js"]],
   ["checkout.html", ["checkout.js"]],
+  ["activation.html", ["activation.js"]],
   ["payment-success.html", ["payment-success.js"]],
   ["analytics.html", ["analytics.js"]],
   ["admin.html", ["admin.js"]]
 ];
 
-const required = ["index.html", "checkout.html", "payment-success.html", "legal.html", "analytics.html", "admin.html", "plans.js", "admin-auth.js", "api/admin-login.js", "api/admin-verify.js", "api/checkout.js", "api/payment-status.js", "api/_lib/sumopod.js", ".env.example", "vercel.json"];
+const required = ["index.html", "checkout.html", "activation.html", "payment-success.html", "legal.html", "analytics.html", "admin.html", "plans.js", "admin-auth.js", "api/admin-login.js", "api/admin-verify.js", "api/activate.js", ".env.example", "vercel.json"];
 let failed = false;
 
 for (const file of required) {
