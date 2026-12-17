@@ -384,9 +384,17 @@ function displayResults() {
   const { duplicateFiles, savedSpace } = getStats(scanResults);
   resultsTools.hidden = scanResults.length === 0;
 
+  const plan = getCurrentPlan();
+  const previewLimit = plan.duplicatePreviewLimit;
+  const sortedDuplicates = duplicateFiles.slice().sort((a, b) => b.size - a.size);
+  const shownDuplicates = new Set(previewLimit === Infinity ? duplicateFiles : sortedDuplicates.slice(0, previewLimit));
+  const hiddenDuplicates = previewLimit === Infinity ? [] : sortedDuplicates.slice(previewLimit);
+  const hiddenSize = hiddenDuplicates.reduce((sum, file) => sum + file.size, 0);
+
   const visible = scanResults.filter(file => {
-    if (activeFilter === "duplicate") return file.duplicate;
-    if (activeFilter === "original") return !file.duplicate;
+    if (activeFilter === "duplicate" && !file.duplicate) return false;
+    if (activeFilter === "original" && file.duplicate) return false;
+    if (file.duplicate && !shownDuplicates.has(file)) return false;
     return true;
   });
 
@@ -429,7 +437,13 @@ function displayResults() {
             ${file.duplicate ? "Duplikat" : "Asli"}
           </span>
         </div>
-      `).join("") : `<p class="empty-state">Tidak ada file di filter ini.</p>`}
+      `).join("") : (hiddenDuplicates.length ? "" : `<p class="empty-state">Tidak ada file di filter ini.</p>`)}
+      ${hiddenDuplicates.length ? `
+        <a class="locked-duplicates" href="#pricing">
+          <span class="locked-icon">🔒</span>
+          <span>+${hiddenDuplicates.length} duplikat lagi (${formatSize(hiddenSize)}). Buka semua dengan Pro</span>
+        </a>
+      ` : ""}
     </div>
 
     <div class="recommendation">
@@ -556,8 +570,9 @@ async function loadScanHistory() {
 
     request.onsuccess = () => {
       let history = request.result.reverse();
-      const limited = !isPaidPlan() && history.length > 5;
-      if (!isPaidPlan()) history = history.slice(0, 5);
+      const historyLimit = getCurrentPlan().historyLimit ?? Infinity;
+      const limited = history.length > historyLimit;
+      if (limited) history = history.slice(0, historyLimit);
 
       if (history.length === 0) {
         historyList.innerHTML = '<p class="empty-state">Belum ada riwayat pemindaian.</p>';
@@ -578,7 +593,7 @@ async function loadScanHistory() {
           </div>
         </div>
       `).join("") + (limited
-        ? `<p class="history-limit">Paket Gratis menampilkan 5 pemindaian terakhir. <a href="#pricing">Upgrade</a> untuk melihat semua riwayat.</p>`
+        ? `<p class="history-limit">Paket Gratis menampilkan ${historyLimit} pemindaian terakhir. <a href="#pricing">Upgrade</a> untuk melihat semua riwayat.</p>`
         : "");
 
       db.close();

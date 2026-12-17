@@ -7,9 +7,16 @@ const PLANS = {
     name: "Gratis",
     monthly: 0,
     yearly: 0,
-    fileLimit: 25,
+    fileLimit: 10,
+    historyLimit: 1,
+    duplicatePreviewLimit: 3,
     lynk: {},
-    features: ["Hingga 25 file per pemindaian", "Deteksi SHA-256", "Riwayat lokal"]
+    features: [
+      "Maksimal 10 file per pemindaian",
+      "1 riwayat pemindaian terakhir",
+      "3 duplikat teratas (ringkasan tetap lengkap)",
+      "Deteksi duplikat SHA-256"
+    ]
   },
   pro: {
     id: "pro",
@@ -17,6 +24,8 @@ const PLANS = {
     monthly: 49000,
     yearly: 470000,
     fileLimit: Infinity,
+    historyLimit: Infinity,
+    duplicatePreviewLimit: Infinity,
     // Link Lynk.id per periode. Isi link tahunan di sini kalau produknya sudah tersedia.
     lynk: {
       monthly: "https://lynk.id/lusiaaulia/qqxr00934ql7",
@@ -30,6 +39,8 @@ const PLANS = {
     monthly: 149000,
     yearly: 1430000,
     fileLimit: Infinity,
+    historyLimit: Infinity,
+    duplicatePreviewLimit: Infinity,
     lynk: {
       monthly: "",
       yearly: ""

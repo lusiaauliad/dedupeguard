@@ -49,9 +49,14 @@ test("format Rupiah", () => {
   assert.equal(formatRupiah(1430000), "Rp1.430.000");
 });
 
-test("batas file paket", () => {
-  assert.equal(PLANS.free.fileLimit, 25);
+test("batas file dan fitur paket Gratis", () => {
+  assert.equal(PLANS.free.fileLimit, 10);
+  assert.equal(PLANS.free.historyLimit, 1);
+  assert.equal(PLANS.free.duplicatePreviewLimit, 3);
   assert.equal(PLANS.pro.fileLimit, Infinity);
+  assert.equal(PLANS.pro.historyLimit, Infinity);
+  assert.equal(PLANS.pro.duplicatePreviewLimit, Infinity);
+  assert.equal(PLANS.team.duplicatePreviewLimit, Infinity);
 });
 
 test("link Lynk.id hanya Pro bulanan yang tersedia", () => {

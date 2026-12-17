@@ -49,9 +49,10 @@ Dengan `cleanUrls` di `vercel.json`, rute bisa dibuka tanpa `.html` (misalnya `/
 | | Gratis | Pro | Tim |
 | --- | --- | --- | --- |
 | Harga | Rp0 | Rp49.000/bulan atau Rp470.000/tahun | Rp149.000/bulan atau Rp1.430.000/tahun |
-| File per pemindaian | 25 | Tanpa batas | Tanpa batas |
+| File per pemindaian | 10 | Tanpa batas | Tanpa batas |
 | Pindai folder | Tidak | Ya | Ya |
-| Riwayat | 5 terakhir | Lengkap | Lengkap |
+| Riwayat | 1 terakhir | Lengkap | Lengkap |
+| Daftar duplikat | 3 teratas (ringkasan tetap lengkap) | Semua | Semua |
 | Ekspor CSV | Tidak | Ya | Ya |
 | Anggota | 1 | 1 | Hingga 5 |
 | Perpanjangan | - | Tidak otomatis | Tidak otomatis |
