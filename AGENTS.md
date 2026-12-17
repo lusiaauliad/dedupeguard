@@ -18,14 +18,18 @@ DedupeGuard adalah web app untuk mendeteksi file duplikat langsung di browser de
 | --- | --- |
 | `index.html`, `script.js`, `style.css` | Landing page, pemindai file, riwayat, harga, asisten AI |
 | `checkout.html`, `checkout.js`, `checkout.css` | Ringkasan paket + tombol **Bayar di Lynk.id** + langkah aktivasi |
-| `activation.html`, `activation.js` | Halaman **Aktifkan Kode**: kirim kode ke `/api/activate`, lalu aktifkan paket di browser (30/365 hari) |
+| `activation.html`, `activation.js` | Halaman **Aktifkan Kode**: wajib login, kirim kode + token ke `/api/activate`, status paket dibaca dari tabel `subscriptions` (30/365 hari) |
+| `login.html`, `login.js`, `auth.js` | Halaman **Masuk** (magic link email Supabase), navbar Masuk/Keluar di semua halaman publik, sinkron status paket ke localStorage |
 | `payment-success.html`, `payment-success.js` | Struk aktivasi dari data pesanan lokal |
+| `supabase/schema.sql` | Tabel `subscriptions` dan `redemptions`, RLS aktif, policy SELECT langganan sendiri |
 | `admin.html`, `admin.js`, `admin-auth.js`, `admin.css` | Login admin |
 | `analytics.html`, `analytics.js`, `analytics.css` | Dashboard analytics (wajib login admin) |
 | `legal.html` | Syarat dan privasi |
 | `plans.js` | Data paket, link Lynk.id (`lynk.{monthly,yearly}`), promo, status langganan, `getLynkUrl` (dipakai bersama) |
 | `api/admin-login.js`, `api/admin-verify.js`, `api/_lib/auth.js` | Login admin di server (termasuk `safeEqual` timing-safe) |
-| `api/activate.js` | POST `/api/activate` `{code}`: cocokkan dengan env `CODE_*` (timing-safe, delay 700 ms kalau salah), balikin `plan` dan `billing` |
+| `api/activate.js` | POST `/api/activate` `{code}` + header `Authorization: Bearer <access_token>`: verifikasi token lewat Supabase `auth.getUser`, cocokkan kode dengan env `CODE_*` (timing-safe, delay 700 ms kalau salah), simpan hash SHA-256 di `redemptions` (akun lain → 409, akun sama → idempoten), upsert `subscriptions` pakai service role |
+| `api/config.js` | GET `/api/config`: kembalikan `{supabaseUrl, supabaseAnonKey}` saja; service role TIDAK pernah dikirim ke browser |
+| `api/_lib/supabase.js` | Helper server Supabase: `getUser`, `findRedemption`, `insertRedemption`, `getSubscription`, `upsertSubscription` |
 | `.env.example` | Contoh env var `CODE_*`, tanpa rahasia |
 | `tests/` | Tes otomatis |
 | `vercel.json` | cleanUrls, rewrite, header |
@@ -40,6 +44,7 @@ DedupeGuard adalah web app untuk mendeteksi file duplikat langsung di browser de
 6. **Pembayaran Lynk.id:** satu-satunya produk aktif adalah Pro bulanan (`https://lynk.id/lusiaaulia/qqxr00934ql7`). Link per periode disimpan di `plans.js` (`PLANS.<id>.lynk`); kosong berarti tombol "Segera hadir" nonaktif. Harga final tanpa pajak. Aktivasi hanya lewat `POST /api/activate` dengan kode yang cocok dengan env `CODE_PRO_MONTHLY`, `CODE_PRO_YEARLY`, `CODE_TEAM_MONTHLY`, `CODE_TEAM_YEARLY` (kosong diabaikan, timing-safe, delay 700 ms kalau salah, trim + case-insensitive). Tidak boleh ada cara aktivasi tanpa kode valid (tidak ada mode demo atau sandbox).
 7. **Jangan ubah tanpa diminta:** tulisan footer "Dibuat oleh Lusia Aulia", akun admin, dan struktur halaman yang sudah ada.
 8. **Halaman admin tidak ditautkan di website.** Admin dibuka langsung lewat `/admin`.
+9. **Akun pengguna (Supabase):** magic link email. Env Vercel: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. Jangan pernah menulis nilai kunci ke repo atau file `.env` yang ter-commit. Service role key hanya boleh dipakai di server (`api/_lib/supabase.js`, `api/activate.js`); browser hanya menerima URL + anon key lewat `/api/config`. Aktivasi paket wajib login (401 tanpa token valid). RLS: pengguna hanya SELECT `subscriptions` miliknya sendiri; tidak ada policy insert/update untuk pengguna; `redemptions` tidak bisa dibaca pengguna. Status paket sumber utamanya tabel `subscriptions`, localStorage hanya salinan untuk pemindai.
 
 ## Menyamakan ke repo kelompok
 
@@ -65,7 +70,7 @@ Kalau `git status --porcelain | grep -v "dedupeguard/"` menampilkan sesuatu, **b
 
 ```bash
 npm run dev     # http://localhost:5500
-npm test        # cek sintaks, tes harga/promo, tes login admin, tes /api/activate, validasi halaman
+npm test        # cek sintaks, tes harga/promo, tes login admin, tes /api/activate, tes /api/config, validasi halaman
 ```
 
 Akun admin bawaan: username `dedupeadmin`, password `dedupeadmin`.

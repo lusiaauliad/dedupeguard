@@ -589,6 +589,57 @@ textarea, select { font: inherit; }
   gap: 12px;
 }
 
+.auth-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth-email {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-login {
+  padding: 9px 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.auth-login:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.auth-logout {
+  padding: 9px 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.auth-logout:hover {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+@media (max-width: 900px) {
+  .auth-email { max-width: 110px; }
+}
+
 .plan-badge {
   font-size: 11px;
   font-weight: 800;

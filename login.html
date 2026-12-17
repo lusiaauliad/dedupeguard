@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk | DedupeGuard</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="checkout.css">
+  <!-- Vercel Web Analytics (aktif setelah Analytics di-enable di dashboard Vercel) -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="checkout-page">
+
+  <header class="navbar">
+    <a href="index.html" class="logo">
+      <span class="logo-icon">D</span>
+      DedupeGuard
+    </a>
+    <a href="index.html" class="nav-button">← Kembali ke Beranda</a>
+  </header>
+
+  <main class="checkout-wrap">
+    <div class="checkout-grid single">
+      <section class="checkout-card">
+        <h2>Masuk ke DedupeGuard</h2>
+        <p class="price-desc">Masukkan email kamu. Kami kirim tautan masuk ke email itu, tanpa password.</p>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="kamu@email.com" required>
+          </div>
+          <small class="error" id="loginMessage" role="alert"></small>
+          <div class="step-buttons">
+            <button type="submit" class="primary-button full" id="loginButton">Kirim Tautan Masuk</button>
+          </div>
+        </form>
+
+        <p class="receipt-note">
+          Tautan masuk berlaku sekali pakai. Setelah klik tautan di email, kamu kembali ke halaman ini dalam keadaan sudah masuk.
+          Server hanya menyimpan email dan status paket; file yang kamu pindai tetap tidak pernah diunggah.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script src="auth.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>

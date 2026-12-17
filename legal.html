@@ -24,7 +24,7 @@
   <main class="legal">
     <span class="tagline">LEGAL</span>
     <h1>Syarat Penggunaan dan Kebijakan Privasi</h1>
-    <p class="legal-updated">Terakhir diperbarui: 15 Desember 2026</p>
+    <p class="legal-updated">Terakhir diperbarui: 18 Desember 2026</p>
 
     <nav class="legal-toc" aria-label="Daftar isi">
       <a href="#privasi">1. Privasi data</a>
@@ -44,7 +44,8 @@
       <h2>2. Data yang disimpan</h2>
       <ul>
         <li><strong>Riwayat pemindaian</strong> (tanggal, jumlah file, jumlah duplikat, ukuran, dan rincian per tipe file) disimpan di IndexedDB browser kamu. Nama dan isi file tidak ikut disimpan di riwayat.</li>
-        <li><strong>Data aktivasi</strong> (paket, periode, dan tanggal aktif) disimpan di localStorage browser kamu.</li>
+        <li><strong>Akun pengguna</strong> (opsional, untuk aktivasi paket): server hanya menyimpan <strong>email</strong> dan <strong>status paket</strong> (paket, periode, tanggal aktif, tanggal berakhir) beserta hash SHA-256 kode aktivasi yang pernah dipakai. File yang kamu pindai tetap tidak pernah diunggah ke server.</li>
+        <li><strong>Data aktivasi</strong> (paket, periode, dan tanggal aktif) juga disimpan di localStorage browser kamu supaya pemindai tahu paket yang aktif.</li>
         <li>Semua data ini bisa kamu hapus kapan saja lewat tombol Hapus Riwayat atau dengan menghapus data situs di pengaturan browser.</li>
       </ul>
     </section>
@@ -60,7 +61,8 @@
         <li>Paket Gratis (coba gratis) dibatasi 10 file per pemindaian, menyimpan 1 riwayat terakhir, dan hanya menampilkan 3 duplikat teratas; ringkasan jumlah duplikat dan ruang yang bisa dihemat tetap lengkap.</li>
         <li>Paket Pro dan Tim aktif selama periode yang dipilih (1 bulan atau 1 tahun), lalu <strong>berakhir sendiri tanpa perpanjangan otomatis</strong>.</li>
         <li>Harga yang tertera adalah harga final, tanpa pajak tambahan.</li>
-        <li>Pembayaran diproses oleh <strong>Lynk.id</strong>. Setelah pembayaran berhasil, Lynk.id mengirim kode aktivasi, lalu paket diaktifkan lewat halaman Aktifkan Kode.</li>
+        <li>Pembayaran diproses oleh <strong>Lynk.id</strong>. Setelah pembayaran berhasil, Lynk.id mengirim kode aktivasi, lalu paket diaktifkan lewat halaman Aktifkan Kode setelah masuk dengan akun (magic link email).</li>
+        <li>Server hanya menyimpan email dan status paket akun. File yang dipindai tidak pernah diunggah ke server.</li>
       </ul>
     </section>
 
@@ -83,5 +85,6 @@
     <p>Pengelolaan File Pintar. Penyimpanan Lebih Lega.</p>
     <small>© 2026 DedupeGuard. Dibuat oleh Lusia Aulia.</small>
   </footer>
+  <script src="auth.js"></script>
 </body>
 </html>

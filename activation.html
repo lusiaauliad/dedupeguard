@@ -40,24 +40,27 @@
         </form>
 
         <p class="receipt-note">
-          Paket aktif di browser ini selama 30 hari (bulanan) atau 365 hari (tahunan) sejak kode diaktifkan.
-          Tidak diperpanjang otomatis. Belum punya kode? <a href="checkout.html?plan=pro&billing=monthly">Lihat paket Pro</a>.
+          Wajib masuk dengan akun DedupeGuard. Paket aktif selama 30 hari (bulanan) atau 365 hari (tahunan) sejak kode diaktifkan,
+          tersimpan di akunmu dan berlaku di semua perangkatmu. Tidak diperpanjang otomatis.
+          Belum punya kode? <a href="checkout.html?plan=pro&billing=monthly">Lihat paket Pro</a>.
         </p>
       </section>
 
       <section class="checkout-card success-card" id="activationSuccess" hidden>
         <div class="success-icon">✓</div>
         <h2>Paket Aktif!</h2>
-        <p id="activationSummary">Paket kamu sudah aktif di browser ini.</p>
+        <p id="activationSummary">Paket kamu sudah aktif.</p>
         <div class="step-buttons center">
           <a href="payment-success.html" class="secondary-button" id="receiptLink">Lihat Struk</a>
           <a href="index.html#scanner" class="primary-button">Mulai Memindai →</a>
+          <button type="button" class="secondary-button" id="changeCodeButton">Tukar Kode Lain</button>
         </div>
       </section>
     </div>
   </main>
 
   <script src="plans.js"></script>
+  <script src="auth.js"></script>
   <script src="activation.js"></script>
 </body>
 </html>

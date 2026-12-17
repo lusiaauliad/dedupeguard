@@ -13,8 +13,10 @@ DedupeGuard dibuat sebagai jawaban atas masalah cloud yang ditemukan dalam riset
 | Rute | Fungsi |
 | --- | --- |
 | `/` | Landing page, pemindai file, riwayat, harga, asisten AI, dan FAQ |
-| `/checkout` | Checkout 3 langkah: data diri, pembayaran, konfirmasi |
+| `/checkout` | Ringkasan paket + tombol **Bayar di Lynk.id** + langkah aktivasi |
 | `/payment-success` | Struk dan konfirmasi pembayaran |
+| `/activation` | Halaman Aktifkan Kode (wajib masuk akun) |
+| `/login` | Masuk dengan magic link email (Supabase) |
 | `/legal` | Syarat penggunaan dan kebijakan privasi |
 | `/admin` | Halaman login admin, tidak ditautkan di navbar publik |
 | `/analytics` | Dashboard analytics, hanya bisa dibuka setelah login admin |
@@ -29,7 +31,7 @@ Dengan `cleanUrls` di `vercel.json`, rute bisa dibuka tanpa `.html` (misalnya `/
 | 9 | Penyimpanan device masih penuh padahal sudah memakai cloud | Pindai file atau folder di perangkat dan lihat ruang yang bisa dikosongkan |
 | 22 | Tidak tahu file mana yang paling banyak memakai kapasitas | Ringkasan ruang terbuang, rincian per tipe file, dan rekomendasi mulai dari duplikat terbesar |
 | 30 | Biaya cloud makin mahal saat butuh kapasitas lebih besar | Bersihkan duplikat dulu sebelum membeli kapasitas tambahan |
-| 18 | Khawatir dengan keamanan data di cloud | Semua proses di browser, tanpa unggah dan tanpa akun |
+| 18 | Khawatir dengan keamanan data di cloud | Semua proses di browser, tanpa unggah isi file; akun hanya menyimpan email dan status paket |
 | 6 | Lupa mematikan langganan | Paket berakhir sendiri, tidak diperpanjang otomatis |
 
 ## Fitur
@@ -40,7 +42,8 @@ Dengan `cleanUrls` di `vercel.json`, rute bisa dibuka tanpa `.html` (misalnya `/
 - **Riwayat pemindaian:** tersimpan di IndexedDB, termasuk rincian per tipe file.
 - **Ekspor CSV (Pro):** laporan lengkap berisi nama file, ukuran, status, file asli, dan hash.
 - **Asisten AI:** terhubung ke Ollama lokal (`llama3.2:1b`) dengan indikator online/offline. Kalau Ollama tidak berjalan, otomatis memakai rekomendasi bawaan.
-- **Pembayaran Lynk.id + aktivasi kode:** tombol **Upgrade ke Pro** (bulanan) membuka produk Lynk.id (Rp49.000, harga final tanpa pajak). Setelah membayar, Lynk.id mengirim kode aktivasi; pembeli memasukkan kode itu di halaman **Aktifkan Kode** (`activation.html`). Server memeriksa kode lewat `POST /api/activate` terhadap env var `CODE_*` (perbandingan timing-safe, jeda 700 ms kalau salah), lalu paket aktif di browser selama 30 hari (bulanan) atau 365 hari (tahunan), tanpa perpanjangan otomatis. Pro tahunan dan paket Tim masih **Segera hadir**; tinggal mengisi link Lynk.id di `plans.js`.
+- **Pembayaran Lynk.id + aktivasi kode:** tombol **Upgrade ke Pro** (bulanan) membuka produk Lynk.id (Rp49.000, harga final tanpa pajak). Setelah membayar, Lynk.id mengirim kode aktivasi; pembeli masuk dulu dengan magic link email (Supabase) lalu memasukkan kode itu di halaman **Aktifkan Kode** (`activation.html`). Server memeriksa kode lewat `POST /api/activate` terhadap env var `CODE_*` (perbandingan timing-safe, jeda 700 ms kalau salah), lalu menyimpan paket di tabel `subscriptions` akun selama 30 hari (bulanan) atau 365 hari (tahunan), tanpa perpanjangan otomatis. Kode yang sama tidak bisa dipakai akun lain (409); akun yang sama boleh mengulang (idempoten). Pro tahunan dan paket Tim masih **Segera hadir**; tinggal mengisi link Lynk.id di `plans.js`.
+- **Akun pengguna (Supabase):** magic link email tanpa password. Navbar semua halaman menampilkan **Masuk** kalau belum login, atau email + tombol **Keluar** kalau sudah. Status paket dibaca dari tabel `subscriptions` milik akun (RLS: pengguna hanya bisa SELECT barisnya sendiri; penulisan hanya lewat service role di server).
 - **Dashboard analytics dengan login admin** (mengikuti gaya dashboard admin Miss Matcha): KPI, grafik Harian/Mingguan/Bulanan, analitik pemindaian, penjualan, daftar pesanan, dan ekspor CSV. Tombol **Muat data demo** mengisi contoh data untuk presentasi.
 - **Responsif dan PWA:** tampilan HP dengan menu ☰, serta manifest supaya bisa dipasang di layar utama.
 
@@ -64,9 +67,11 @@ Harga yang tertera adalah harga final (tanpa pajak tambahan). Kode promo yang ma
 1. Di landing page, tombol **Upgrade ke Pro** (periode bulanan) membuka produk Lynk.id: https://lynk.id/lusiaaulia/qqxr00934ql7. Pro tahunan dan paket Tim tampil **Segera hadir** (nonaktif) sampai link Lynk.id diisi di `plans.js` (`PLANS.pro.lynk.yearly`, `PLANS.team.lynk.*`).
 2. `checkout.html` hanya ringkasan paket + tombol **Bayar di Lynk.id** + langkah aktivasi.
 3. Setelah pembayaran berhasil, Lynk.id mengirim kode aktivasi ke pembeli.
-4. Pembeli membuka `activation.html` (**Aktifkan Kode**) dan memasukkan kode. Browser mengirim `POST /api/activate` dengan `{ code }`.
-5. Server membandingkan kode dengan env var `CODE_PRO_MONTHLY`, `CODE_PRO_YEARLY`, `CODE_TEAM_MONTHLY`, `CODE_TEAM_YEARLY` (yang kosong diabaikan; tidak case-sensitive; spasi awal/akhir diabaikan; timing-safe; jeda 700 ms kalau salah). Kalau cocok, server mengembalikan `plan` dan `billing`.
-6. Paket aktif di localStorage browser itu: bulanan 30 hari, tahunan 365 hari, tidak diperpanjang otomatis. Struk sederhana tersedia di `payment-success.html`.
+4. Pembeli membuka `login.html` (**Masuk**) dan meminta magic link email; setelah klik tautan di email, pembeli kembali dalam keadaan sudah masuk.
+5. Pembeli membuka `activation.html` (**Aktifkan Kode**) dan memasukkan kode. Browser mengirim `POST /api/activate` dengan header `Authorization: Bearer <access_token>` dan body `{ code }`. Tanpa login atau token tidak valid → 401.
+6. Server memverifikasi token lewat Supabase (`auth.getUser`), lalu membandingkan kode dengan env var `CODE_PRO_MONTHLY`, `CODE_PRO_YEARLY`, `CODE_TEAM_MONTHLY`, `CODE_TEAM_YEARLY` (yang kosong diabaikan; tidak case-sensitive; spasi awal/akhir diabaikan; timing-safe; jeda 700 ms kalau salah).
+7. Hash SHA-256 kode disimpan di tabel `redemptions`. Kalau kode sudah dipakai akun lain → 409; kalau akun yang sama → boleh (idempoten, masa aktif tidak diperpanjang). Server lalu upsert tabel `subscriptions` dengan service role key.
+8. Paket aktif selama 30 hari (bulanan) atau 365 hari (tahunan), tidak diperpanjang otomatis. Halaman aktivasi membaca status paket dari tabel `subscriptions` milik akun; status itu juga disalin ke localStorage supaya pemindai tahu paket yang aktif. Struk sederhana tersedia di `payment-success.html`.
 
 Tidak ada mode demo dan tidak ada alur aktivasi tanpa kode valid. Kode aktivasi tidak pernah ditulis di repo; hanya di environment variable Vercel.
 
@@ -80,8 +85,20 @@ Salin `.env.example` menjadi `.env` untuk pengembangan lokal (file `.env` sudah 
 | `CODE_PRO_YEARLY` | opsional | Kode aktivasi paket Pro tahunan (365 hari). |
 | `CODE_TEAM_MONTHLY` | opsional | Kode aktivasi paket Tim bulanan. |
 | `CODE_TEAM_YEARLY` | opsional | Kode aktivasi paket Tim tahunan. |
+| `SUPABASE_URL` | untuk akun | URL proyek Supabase (mis. `https://xxxx.supabase.co`). |
+| `SUPABASE_ANON_KEY` | untuk akun | Anon key publik; dikirim ke browser lewat `/api/config`. |
+| `SUPABASE_SERVICE_ROLE_KEY` | untuk akun | Service role key; **hanya dipakai server**, tidak pernah dikirim ke browser. |
 
-Variabel yang kosong diabaikan. Kalau semua kosong, `/api/activate` menjawab 503.
+Variabel yang kosong diabaikan. Kalau semua kode kosong, `/api/activate` menjawab 503. Jangan pernah menulis nilai kunci Supabase ke repo atau file `.env` yang ter-commit.
+
+### Skema Supabase
+
+Jalankan `supabase/schema.sql` di Supabase Dashboard → SQL Editor. Isinya:
+
+- `subscriptions` (`user_id` PK → `auth.users`, `plan`, `period`, `activated_at`, `expires_at`) dengan RLS aktif dan policy SELECT hanya untuk baris milik sendiri.
+- `redemptions` (`id`, `code_hash` UNIQUE, `user_id`, `plan`, `period`, `redeemed_at`) dengan RLS aktif tanpa policy pengguna.
+- Tidak ada policy insert/update/delete untuk pengguna; penulisan hanya dari server memakai service role key.
+- Di Supabase Auth → URL Configuration, tambahkan domain produksi (`https://dedupeguard.vercel.app`) ke **Redirect URLs** supaya magic link kembali ke halaman yang benar.
 
 ## Akses langsung (production)
 
@@ -170,7 +187,8 @@ Atau jalankan satu per satu:
 node --check script.js
 node --test tests/plans.test.cjs     # harga, promo, link Lynk.id, kategori file
 node --test tests/admin-auth.test.cjs  # login admin, token, dan sesi kedaluwarsa
-node --test tests/activate.test.cjs  # /api/activate: kode benar, salah, kosong, env kosong
+node --test tests/activate.test.cjs  # /api/activate: wajib token, kode benar/salah, 409 kode akun lain
+node --test tests/config.test.cjs    # /api/config: hanya URL + anon key, service role tidak bocor
 node tests/validate-dom.cjs          # ID di JS ada di HTML, link antarhalaman tidak rusak
 ```
 
@@ -181,6 +199,7 @@ dedupeguard/
 ├── index.html              # Landing page dan pemindai
 ├── checkout.html           # Ringkasan paket + tombol Bayar di Lynk.id
 ├── activation.html         # Halaman Aktifkan Kode
+├── login.html              # Halaman Masuk (magic link email)
 ├── payment-success.html    # Struk dan konfirmasi aktivasi
 ├── legal.html              # Syarat dan kebijakan privasi
 ├── admin.html              # Login admin, tidak ditautkan di navbar
@@ -192,7 +211,9 @@ dedupeguard/
 ├── plans.js                # Data paket, link Lynk.id, promo, dan status langganan (dipakai bersama)
 ├── script.js               # Pemindai, riwayat, harga, dan asisten AI
 ├── checkout.js             # Ringkasan paket dan tombol Lynk.id
-├── activation.js           # Kirim kode ke /api/activate lalu aktifkan paket
+├── activation.js           # Kirim kode ke /api/activate (dengan token login) lalu tampilkan status dari Supabase
+├── auth.js                 # Klien Supabase (magic link), navbar Masuk/Keluar, sinkron status paket
+├── login.js                # Logika form magic link email
 ├── payment-success.js      # Menampilkan struk dari data pesanan
 ├── analytics.js            # Grafik, KPI, data demo, dan ekspor CSV
 ├── admin.js                # Logika form login admin
@@ -202,15 +223,20 @@ dedupeguard/
 ├── vercel.json             # cleanUrls dan rewrite /dedupeguard
 ├── package.json            # npm run dev dan npm test
 ├── api/
-│   ├── activate.js         # POST /api/activate (verifikasi kode aktivasi)
+│   ├── activate.js         # POST /api/activate (verifikasi token + kode, tulis subscriptions/redemptions)
+│   ├── config.js           # GET /api/config (URL + anon key Supabase, tanpa service role)
 │   ├── admin-login.js      # POST /api/admin-login
 │   ├── admin-verify.js     # GET /api/admin-verify
 │   └── _lib/
-│       └── auth.js         # Token, pengecekan password, dan safeEqual
+│       ├── auth.js         # Token, pengecekan password, dan safeEqual
+│       └── supabase.js     # Helper server: getUser, redemptions, subscriptions (service role)
+├── supabase/
+│   └── schema.sql          # Tabel subscriptions + redemptions, RLS, policy SELECT milik sendiri
 ├── tests/
 │   ├── plans.test.cjs
 │   ├── admin-auth.test.cjs
 │   ├── activate.test.cjs
+│   ├── config.test.cjs
 │   └── validate-dom.cjs
 ├── .env.example            # Contoh environment variable, tanpa rahasia
 └── .vscode/                # Rekomendasi ekstensi, pengaturan, dan konfigurasi debug
@@ -220,6 +246,7 @@ dedupeguard/
 
 - Isi file tidak pernah diunggah. Hashing dilakukan di browser.
 - Riwayat pemindaian disimpan di **IndexedDB**, sedangkan status paket dan data aktivasi di **localStorage**, pada browser yang sama.
+- Akun pengguna (opsional, untuk aktivasi paket): server hanya menyimpan **email** dan **status paket** (paket, periode, tanggal aktif, tanggal berakhir) beserta hash SHA-256 kode aktivasi. File yang dipindai tetap tidak pernah diunggah.
 - Pembayaran diproses sepenuhnya oleh Lynk.id; DedupeGuard tidak menyimpan data kartu atau data pembayaran.
 - Menghapus data browser akan menghapus riwayat, pesanan, dan status paket.
 

@@ -733,6 +733,12 @@ document.querySelector('.plan-cta[data-plan="free"]').addEventListener("click", 
   showToast("Sekarang kamu memakai paket Gratis.");
 });
 
+// Login/akun berubah: paket dari Supabase disinkronkan ke localStorage.
+window.addEventListener("dedupeguard:subscription", () => {
+  renderPricing();
+  loadScanHistory();
+});
+
 // Welcome message after returning from checkout
 (function handleCheckoutReturn() {
   const params = new URLSearchParams(location.search);

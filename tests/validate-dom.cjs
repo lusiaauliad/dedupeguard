@@ -10,10 +10,11 @@ const pairs = [
   ["activation.html", ["activation.js"]],
   ["payment-success.html", ["payment-success.js"]],
   ["analytics.html", ["analytics.js"]],
-  ["admin.html", ["admin.js"]]
+  ["admin.html", ["admin.js"]],
+  ["login.html", ["login.js"]]
 ];
 
-const required = ["index.html", "checkout.html", "activation.html", "payment-success.html", "legal.html", "analytics.html", "admin.html", "plans.js", "admin-auth.js", "api/admin-login.js", "api/admin-verify.js", "api/activate.js", ".env.example", "vercel.json"];
+const required = ["index.html", "checkout.html", "activation.html", "payment-success.html", "legal.html", "analytics.html", "admin.html", "login.html", "plans.js", "admin-auth.js", "auth.js", "login.js", "api/admin-login.js", "api/admin-verify.js", "api/activate.js", "api/config.js", "api/_lib/supabase.js", "supabase/schema.sql", ".env.example", "vercel.json"];
 let failed = false;
 
 for (const file of required) {
