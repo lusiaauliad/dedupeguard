@@ -34,3 +34,9 @@ create policy "Pengguna melihat langganan sendiri"
 -- Sengaja TIDAK ada policy insert/update/delete untuk pengguna di subscriptions.
 -- Penulisan hanya lewat service role key di server (melewati RLS).
 -- Sengaja TIDAK ada policy apa pun di redemptions: pengguna tidak bisa membaca/menulis.
+
+-- Migrasi kalau tabel redemptions sudah dibuat versi lama (code_hash UNIQUE):
+-- buang unique lama, pastikan unique pasangan (code_hash, user_id) ada.
+alter table public.redemptions drop constraint if exists redemptions_code_hash_key;
+alter table public.redemptions drop constraint if exists redemptions_code_hash_user_id_key;
+alter table public.redemptions add constraint redemptions_code_hash_user_id_key unique (code_hash, user_id);

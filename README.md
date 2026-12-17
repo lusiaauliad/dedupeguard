@@ -93,7 +93,7 @@ Variabel yang kosong diabaikan. Kalau semua kode kosong, `/api/activate` menjawa
 
 ### Skema Supabase
 
-Jalankan `supabase/schema.sql` di Supabase Dashboard → SQL Editor. Isinya:
+Jalankan `supabase/schema.sql` di Supabase Dashboard → SQL Editor (aman dijalankan ulang; bagian akhirnya memigrasi unique lama `code_hash` menjadi `(code_hash, user_id)`). Isinya:
 
 - `subscriptions` (`user_id` PK → `auth.users`, `plan`, `period`, `activated_at`, `expires_at`) dengan RLS aktif dan policy SELECT hanya untuk baris milik sendiri.
 - `redemptions` (`id`, `code_hash`, `user_id`, `plan`, `period`, `redeemed_at`) dengan UNIQUE (`code_hash`, `user_id`), RLS aktif tanpa policy pengguna.
